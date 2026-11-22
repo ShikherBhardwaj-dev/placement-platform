@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
+import { BarChart3, ClipboardList, FlaskConical, FileCheck2 } from 'lucide-react'
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import api from '../api'
-import ErrorMessage from '../components/ErrorMessage'
-import Loader from '../components/Loader'
+import { Alert, Card, EmptyState, PageHeader, Skeleton, StatCard } from '../components/ui'
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState(null)
@@ -36,7 +37,15 @@ export default function AdminDashboard() {
     return () => { active = false }
   }, [])
 
-  if (loading) return <Loader label="Loading dashboard..." />
+  if (loading) return (
+    <div className="space-y-6">
+      <PageHeader title="Admin Dashboard" description="Placement and preparation overview." />
+      <div className="grid gap-4 sm:grid-cols-3">
+        {[1, 2, 3].map((item) => <Card key={item} className="p-5"><Skeleton className="h-12 w-full" /></Card>)}
+      </div>
+      <Card className="p-5"><Skeleton className="h-72 w-full" /></Card>
+    </div>
+  )
 
   const byStatus = stats?.byStatus || []
   const statusNames = ['Applied', 'Shortlisted', 'Interview', 'Selected', 'Rejected']
@@ -48,53 +57,60 @@ export default function AdminDashboard() {
   const total = statusCounts.reduce((sum, item) => sum + item.count, 0)
 
   return (
-    <div>
-      <h1 className="text-2xl font-bold text-slate-900">Admin Dashboard</h1>
-      <ErrorMessage message={error} />
+    <div className="space-y-6">
+      <PageHeader title="Admin Dashboard" description="Placement and preparation overview." />
+      {error && <Alert tone="error" title="Dashboard unavailable">{error}</Alert>}
       {stats && (
-        <div className="mt-6 space-y-6">
+        <div className="space-y-6">
           <div className="grid gap-4 sm:grid-cols-3">
-            <div className="rounded-xl border border-slate-200 bg-white p-5">
-              <p className="text-sm text-slate-500">Total applications</p>
-              <p className="mt-1 text-3xl font-bold text-slate-900">{total}</p>
-            </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-5">
-              <p className="text-sm text-slate-500">Questions</p>
-              <p className="mt-1 text-3xl font-bold text-slate-900">{questionCount}</p>
-            </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-5">
-              <p className="text-sm text-slate-500">Tests</p>
-              <p className="mt-1 text-3xl font-bold text-slate-900">{testCount}</p>
-            </div>
+            <StatCard icon={FileCheck2} label="Total applications" value={total} tone="brand" />
+            <StatCard icon={ClipboardList} label="Questions" value={questionCount} tone="amber" />
+            <StatCard icon={FlaskConical} label="Tests" value={testCount} tone="green" />
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
-            <h2 className="font-semibold text-slate-900">Applications by status</h2>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-              {statusCounts.map((item) => (
-                <div key={item._id} className="rounded-lg border border-slate-200 px-3 py-3">
-                  <p className="text-sm text-slate-600">{item._id}</p>
-                  <p className="mt-1 text-xl font-semibold text-slate-900">{item.count}</p>
-                </div>
-              ))}
+          <Card className="p-5">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="font-semibold text-slate-900">Applications by status</h2>
+                <p className="mt-1 text-sm text-slate-500">Current application distribution</p>
+              </div>
+              <BarChart3 className="h-5 w-5 text-slate-400" />
             </div>
-          </div>
+            <div className="mt-5 h-72">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={statusCounts} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
+                  <CartesianGrid stroke="#e2e8f0" vertical={false} />
+                  <XAxis dataKey="_id" tick={{ fill: '#64748b', fontSize: 12 }} axisLine={false} tickLine={false} />
+                  <YAxis allowDecimals={false} tick={{ fill: '#64748b', fontSize: 12 }} axisLine={false} tickLine={false} />
+                  <Tooltip cursor={{ fill: '#f8fafc' }} />
+                  <Bar dataKey="count" fill="#4f46e5" radius={[6, 6, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </Card>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
-            <h2 className="font-semibold text-slate-900">Applications per drive</h2>
+          <Card className="overflow-hidden">
+            <h2 className="border-b border-slate-200 px-5 py-4 font-semibold text-slate-900">Applications per drive</h2>
             {perDrive.length === 0 ? (
-              <p className="mt-3 text-sm text-slate-600">No drive applications found.</p>
+              <div className="p-5"><EmptyState title="No drive applications" description="Applications will appear here as students apply." /></div>
             ) : (
-              <ul className="mt-3 divide-y divide-slate-100">
-                {perDrive.map((item) => (
-                  <li key={item._id} className="flex items-center justify-between py-3 text-sm">
-                    <span className="text-slate-700">{item.title || 'Unknown drive'}</span>
-                    <span className="font-semibold text-slate-900">{item.count}</span>
-                  </li>
-                ))}
-              </ul>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left">
+                  <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                    <tr><th className="px-4 py-3">Drive</th><th className="px-4 py-3 text-right">Applications</th></tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {perDrive.map((item) => (
+                      <tr key={item._id} className="hover:bg-slate-50">
+                        <td className="px-4 py-3 text-sm text-slate-700">{item.title || 'Unknown drive'}</td>
+                        <td className="px-4 py-3 text-right text-sm font-semibold text-slate-900">{item.count}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
-          </div>
+          </Card>
         </div>
       )}
     </div>
