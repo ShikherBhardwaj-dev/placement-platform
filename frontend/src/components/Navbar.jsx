@@ -9,7 +9,14 @@ export default function Navbar() {
     navigate('/login', { replace: true })
   }
   const links = user?.role === 'admin'
-    ? [['Dashboard', '/admin']]
+    ? [
+        ['Dashboard', '/admin'],
+        ['Companies', '/admin/companies'],
+        ['Drives', '/admin/drives'],
+        ['Applications', '/admin/applications'],
+        ['Questions', '/admin/questions'],
+        ['Tests', '/admin/tests'],
+      ]
     : [
         ['Dashboard', '/student'],
         ['Drives', '/student/drives'],

@@ -15,6 +15,10 @@ import StudentTests from './pages/StudentTests'
 import TakeTest from './pages/TakeTest'
 import TestResult from './pages/TestResult'
 import StudentProgress from './pages/StudentProgress'
+import AdminCompanies from './pages/AdminCompanies'
+import AdminDrives from './pages/AdminDrives'
+import AdminApplications from './pages/AdminApplications'
+import ComingSoon from './pages/ComingSoon'
 
 function DashboardLayout() {
   return (
@@ -45,6 +49,11 @@ function AdminLayout() {
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         <Routes>
           <Route index element={<AdminDashboard />} />
+          <Route path="companies" element={<AdminCompanies />} />
+          <Route path="drives" element={<AdminDrives />} />
+          <Route path="applications" element={<AdminApplications />} />
+          <Route path="questions" element={<ComingSoon title="Questions" />} />
+          <Route path="tests" element={<ComingSoon title="Tests" />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

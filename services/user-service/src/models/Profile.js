@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 
 const profileSchema = new mongoose.Schema({
   userId: { type: String, required: true, unique: true },
-  name: { type: String, trim: true },
+  name: { type: String, trim: true, maxlength: 100 },
   branch: { type: String, trim: true },
   cgpa: { type: Number, min: 0, max: 10 },
   backlogs: { type: Number, min: 0 },

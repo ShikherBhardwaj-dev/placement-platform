@@ -3,6 +3,7 @@ const Drive = require('../models/Drive');
 const Application = require('../models/Application');
 const { checkEligibility } = require('../utils/eligibility');
 const { getMyProfile } = require('../services/userClient');
+const { getProfiles } = require('../services/profileClient');
 
 const loadDrive = async (id, res) => {
   if (!mongoose.isValidObjectId(id)) {
@@ -103,7 +104,25 @@ exports.listApplications = async (req, res) => {
         .limit(limit),
       Application.countDocuments(filter),
     ]);
-    res.json({ success: true, data: { items, page, limit, total } });
+    const profiles = await getProfiles(items.map((item) => item.userId));
+    const enrichedItems = items.map((item) => {
+      const profile = profiles.get(String(item.userId));
+      const applicant = profile
+        ? {
+            name: profile.name,
+            branch: profile.branch,
+            cgpa: profile.cgpa,
+            backlogs: profile.backlogs,
+            skills: profile.skills,
+            graduationYear: profile.graduationYear,
+          }
+        : null;
+
+      const plainItem = typeof item.toObject === 'function' ? item.toObject() : { ...item };
+      return { ...plainItem, applicant };
+    });
+
+    res.json({ success: true, data: { items: enrichedItems, page, limit, total } });
   } catch (e) {
     res.status(500).json({ success: false, message: e.message });
   }

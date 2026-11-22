@@ -1,6 +1,6 @@
 const Profile = require('../models/Profile');
 
-const updateFields = ['branch', 'cgpa', 'backlogs', 'skills', 'graduationYear', 'phone'];
+const updateFields = ['name', 'branch', 'cgpa', 'backlogs', 'skills', 'graduationYear', 'phone'];
 
 exports.getMe = async (req, res) => {
   try {
@@ -21,7 +21,9 @@ exports.updateMe = async (req, res) => {
     if (invalidFields.length)
       return res.status(400).json({ success: false, message: 'Only profile update fields are allowed' });
 
-    const { cgpa, backlogs, skills } = req.body;
+    const { name, cgpa, backlogs, skills } = req.body;
+    if (name !== undefined && (typeof name !== 'string' || name.trim().length > 100))
+      return res.status(400).json({ success: false, message: 'name must be a string with at most 100 characters' });
     if (cgpa !== undefined && (typeof cgpa !== 'number' || !Number.isFinite(cgpa) || cgpa < 0 || cgpa > 10))
       return res.status(400).json({ success: false, message: 'cgpa must be a number between 0 and 10' });
     if (backlogs !== undefined && (typeof backlogs !== 'number' || !Number.isFinite(backlogs) || backlogs < 0))
@@ -29,9 +31,12 @@ exports.updateMe = async (req, res) => {
     if (skills !== undefined && (!Array.isArray(skills) || skills.some((skill) => typeof skill !== 'string')))
       return res.status(400).json({ success: false, message: 'skills must be an array of strings' });
 
+    const update = { ...req.body };
+    if (name !== undefined) update.name = name.trim();
+
     const profile = await Profile.findOneAndUpdate(
       { userId: String(req.user.id) },
-      { $set: req.body },
+      { $set: update },
       { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
     );
     res.json({ success: true, data: profile });

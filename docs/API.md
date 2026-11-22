@@ -18,7 +18,7 @@ The profile is created automatically on the first `GET /me` if it doesn't exist.
 | Method | Path | Body / Notes | Returns |
 |---|---|---|---|
 | GET 🔒 | /api/users/me | – | own profile |
-| PUT 🔒 | /api/users/me | any profile fields except userId | updated profile |
+| PUT 🔒 | /api/users/me | any profile fields except userId; name is optional, string, trimmed, max 100 chars | updated profile |
 | POST 🔒 | /api/users/me/resume | multipart file `resume` (PDF, max 2 MB) | resumeUrl |
 | GET 🔒 [admin] | /api/users | query: branch, minCgpa, page, limit | paginated profiles |
 | GET 🔒 [admin] | /api/users/:userId | – | one profile |
