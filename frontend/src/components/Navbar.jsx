@@ -38,7 +38,12 @@ export default function Navbar() {
               <Link key={to} to={to} className="text-slate-600 hover:text-indigo-600">{label}</Link>
             ))}
           </div>
-          {user?.name && <span className="text-slate-700">{user.name}</span>}
+          {user?.name && (
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-700"
+              title={user.name}>
+              {user.name.trim().charAt(0).toUpperCase()}
+            </span>
+          )}
           <button type="button" onClick={handleLogout}
             className="rounded-md border border-slate-300 px-3 py-1.5 text-slate-700 hover:bg-slate-100">
             Logout

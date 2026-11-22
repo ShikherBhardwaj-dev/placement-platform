@@ -2,9 +2,12 @@ import { useEffect, useState } from 'react'
 import api from '../api'
 import ErrorMessage from '../components/ErrorMessage'
 import Loader from '../components/Loader'
+import { useAuth } from '../context/AuthContext'
 
 export default function Profile() {
+  const { user } = useAuth()
   const [form, setForm] = useState({
+    name: '',
     branch: '',
     cgpa: '',
     backlogs: '',
@@ -27,6 +30,7 @@ export default function Profile() {
         if (!active) return
         const profile = data.data || {}
         setForm({
+          name: (profile.name ?? user?.name ?? '').toString(),
           branch: profile.branch ?? '',
           cgpa: profile.cgpa ?? '',
           backlogs: profile.backlogs ?? '',
@@ -53,6 +57,16 @@ export default function Profile() {
     setError('')
     setSuccess('')
 
+    const name = form.name.trim()
+    if (!name) {
+      setError('Name is required')
+      return
+    }
+    if (name.length > 100) {
+      setError('Name must be 100 characters or fewer')
+      return
+    }
+
     const cgpa = form.cgpa === '' ? undefined : Number(form.cgpa)
     const backlogs = form.backlogs === '' ? undefined : Number(form.backlogs)
     const graduationYear = form.graduationYear === '' ? undefined : Number(form.graduationYear)
@@ -67,6 +81,7 @@ export default function Profile() {
     }
 
     const payload = {
+      name,
       branch: form.branch,
       phone: form.phone,
       skills: form.skills.split(',').map((skill) => skill.trim()).filter(Boolean),
@@ -95,6 +110,10 @@ export default function Profile() {
       <h1 className="text-2xl font-bold text-slate-900">My Profile</h1>
       <form onSubmit={handleSubmit} className="mt-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="name" className="mb-1 block text-sm font-medium text-slate-700">Name</label>
+            <input id="name" name="name" required maxLength="100" value={form.name} onChange={updateField} className={inputClass} />
+          </div>
           <div>
             <label htmlFor="branch" className="mb-1 block text-sm font-medium text-slate-700">Branch</label>
             <input id="branch" name="branch" value={form.branch} onChange={updateField} className={inputClass} />

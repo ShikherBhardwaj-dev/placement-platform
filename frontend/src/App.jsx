@@ -18,7 +18,9 @@ import StudentProgress from './pages/StudentProgress'
 import AdminCompanies from './pages/AdminCompanies'
 import AdminDrives from './pages/AdminDrives'
 import AdminApplications from './pages/AdminApplications'
-import ComingSoon from './pages/ComingSoon'
+import AdminQuestions from './pages/AdminQuestions'
+import AdminTests from './pages/AdminTests'
+import AdminCreateTest from './pages/AdminCreateTest'
 
 function DashboardLayout() {
   return (
@@ -52,8 +54,9 @@ function AdminLayout() {
           <Route path="companies" element={<AdminCompanies />} />
           <Route path="drives" element={<AdminDrives />} />
           <Route path="applications" element={<AdminApplications />} />
-          <Route path="questions" element={<ComingSoon title="Questions" />} />
-          <Route path="tests" element={<ComingSoon title="Tests" />} />
+          <Route path="questions" element={<AdminQuestions />} />
+          <Route path="tests" element={<AdminTests />} />
+          <Route path="tests/create" element={<AdminCreateTest />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

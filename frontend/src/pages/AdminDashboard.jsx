@@ -5,6 +5,8 @@ import Loader from '../components/Loader'
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState(null)
+  const [questionCount, setQuestionCount] = useState(0)
+  const [testCount, setTestCount] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -14,8 +16,16 @@ export default function AdminDashboard() {
       setLoading(true)
       setError('')
       try {
-        const response = await api.get('/applications/stats')
-        if (active) setStats(response.data.data)
+        const [applicationsResponse, questionsResponse, testsResponse] = await Promise.all([
+          api.get('/applications/stats'),
+          api.get('/questions', { params: { limit: 1 } }),
+          api.get('/tests', { params: { limit: 1 } }),
+        ])
+        if (active) {
+          setStats(applicationsResponse.data.data)
+          setQuestionCount(questionsResponse.data.data.total)
+          setTestCount(testsResponse.data.data.total)
+        }
       } catch (err) {
         if (active) setError(err.response?.data?.message || 'Could not load dashboard statistics')
       } finally {
@@ -43,9 +53,19 @@ export default function AdminDashboard() {
       <ErrorMessage message={error} />
       {stats && (
         <div className="mt-6 space-y-6">
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
-            <p className="text-sm text-slate-500">Total applications</p>
-            <p className="mt-1 text-3xl font-bold text-slate-900">{total}</p>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="rounded-xl border border-slate-200 bg-white p-5">
+              <p className="text-sm text-slate-500">Total applications</p>
+              <p className="mt-1 text-3xl font-bold text-slate-900">{total}</p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white p-5">
+              <p className="text-sm text-slate-500">Questions</p>
+              <p className="mt-1 text-3xl font-bold text-slate-900">{questionCount}</p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white p-5">
+              <p className="text-sm text-slate-500">Tests</p>
+              <p className="mt-1 text-3xl font-bold text-slate-900">{testCount}</p>
+            </div>
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-white p-5">
