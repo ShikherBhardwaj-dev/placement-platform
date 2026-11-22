@@ -79,7 +79,7 @@ USER_SERVICE_URL (placement-service only).
 
 ## Build status
 - [x] auth-service
-- [ ] user-service
+- [x] user-service
 - [ ] gateway
 - [ ] placement-service
 - [ ] prep-service
