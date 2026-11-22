@@ -73,3 +73,92 @@ exports.listMyApplications = async (req, res) => {
     res.status(500).json({ success: false, message: e.message });
   }
 };
+
+const applicationStatuses = ['Applied', 'Shortlisted', 'Interview', 'Selected', 'Rejected'];
+
+exports.listApplications = async (req, res) => {
+  try {
+    const page = Number.parseInt(req.query.page, 10) || 1;
+    const limit = Number.parseInt(req.query.limit, 10) || 10;
+    if (page < 1 || limit < 1)
+      return res.status(400).json({ success: false, message: 'page and limit must be positive numbers' });
+
+    const filter = {};
+    if (req.query.driveId) {
+      if (!mongoose.isValidObjectId(req.query.driveId))
+        return res.status(400).json({ success: false, message: 'Invalid drive id' });
+      filter.driveId = req.query.driveId;
+    }
+    if (req.query.status) {
+      if (!applicationStatuses.includes(req.query.status))
+        return res.status(400).json({ success: false, message: 'Invalid status' });
+      filter.status = req.query.status;
+    }
+
+    const [items, total] = await Promise.all([
+      Application.find(filter)
+        .populate('driveId', 'title')
+        .sort({ appliedAt: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit),
+      Application.countDocuments(filter),
+    ]);
+    res.json({ success: true, data: { items, page, limit, total } });
+  } catch (e) {
+    res.status(500).json({ success: false, message: e.message });
+  }
+};
+
+exports.updateApplicationStatus = async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id))
+      return res.status(400).json({ success: false, message: 'Invalid application id' });
+    const status = req.body && req.body.status;
+    if (!applicationStatuses.includes(status))
+      return res.status(400).json({ success: false, message: 'Invalid status' });
+
+    const application = await Application.findByIdAndUpdate(
+      req.params.id,
+      { $set: { status } },
+      { new: true, runValidators: true }
+    ).populate('driveId', 'title');
+    if (!application)
+      return res.status(404).json({ success: false, message: 'Application not found' });
+    res.json({ success: true, data: application });
+  } catch (e) {
+    res.status(500).json({ success: false, message: e.message });
+  }
+};
+
+exports.applicationStats = async (req, res) => {
+  try {
+    const [byStatus, perDrive] = await Promise.all([
+      Application.aggregate([
+        { $group: { _id: '$status', count: { $sum: 1 } } },
+        { $sort: { _id: 1 } },
+      ]),
+      Application.aggregate([
+        { $group: { _id: '$driveId', count: { $sum: 1 } } },
+        {
+          $lookup: {
+            from: 'drives',
+            localField: '_id',
+            foreignField: '_id',
+            as: 'drive',
+          },
+        },
+        {
+          $project: {
+            _id: 1,
+            count: 1,
+            title: { $arrayElemAt: ['$drive.title', 0] },
+          },
+        },
+        { $sort: { count: -1 } },
+      ]),
+    ]);
+    res.json({ success: true, data: { byStatus, perDrive } });
+  } catch (e) {
+    res.status(500).json({ success: false, message: e.message });
+  }
+};
