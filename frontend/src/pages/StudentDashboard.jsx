@@ -5,8 +5,10 @@ export default function StudentDashboard() {
   const { user } = useAuth()
   const cards = [
     ['Drives', 'View placement drives', '/student/drives'],
+    ['My Applications', 'Track application statuses', '/student/applications'],
     ['Tests', 'Practice aptitude and DSA', '/student/tests'],
     ['Progress', 'Review your preparation progress', '/student/progress'],
+    ['Profile', 'Update your student profile', '/student/profile'],
   ]
   return (
     <div>

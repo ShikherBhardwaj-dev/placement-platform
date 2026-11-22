@@ -7,6 +7,11 @@ import Register from './pages/Register'
 import StudentDashboard from './pages/StudentDashboard'
 import AdminDashboard from './pages/AdminDashboard'
 import NotFound from './pages/NotFound'
+import Profile from './pages/Profile'
+import Drives from './pages/Drives'
+import DriveDetail from './pages/DriveDetail'
+import Applications from './pages/Applications'
+import ComingSoon from './pages/ComingSoon'
 
 function DashboardLayout() {
   return (
@@ -15,6 +20,12 @@ function DashboardLayout() {
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         <Routes>
           <Route index element={<StudentDashboard />} />
+          <Route path="profile" element={<Profile />} />
+          <Route path="drives" element={<Drives />} />
+          <Route path="drives/:id" element={<DriveDetail />} />
+          <Route path="applications" element={<Applications />} />
+          <Route path="tests" element={<ComingSoon title="Tests" />} />
+          <Route path="progress" element={<ComingSoon title="Progress" />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

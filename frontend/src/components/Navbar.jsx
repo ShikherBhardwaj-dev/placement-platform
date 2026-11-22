@@ -10,7 +10,14 @@ export default function Navbar() {
   }
   const links = user?.role === 'admin'
     ? [['Dashboard', '/admin']]
-    : [['Dashboard', '/student'], ['Drives', '/student/drives'], ['Tests', '/student/tests'], ['Progress', '/student/progress']]
+    : [
+        ['Dashboard', '/student'],
+        ['Drives', '/student/drives'],
+        ['My Applications', '/student/applications'],
+        ['Tests', '/student/tests'],
+        ['Progress', '/student/progress'],
+        ['Profile', '/student/profile'],
+      ]
 
   return (
     <nav className="border-b border-slate-200 bg-white">
