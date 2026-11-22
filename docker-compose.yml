@@ -3,6 +3,49 @@ services:
     image: mongo:7
     ports: ["27017:27017"]
     volumes: [mongo_data:/data/db]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  auth-service:
+    build: ./services/auth-service
+    env_file: ./services/auth-service/.env
+    environment:
+      MONGO_URI: mongodb://mongo:27017/auth_db
+    depends_on:
+      mongo: { condition: service_healthy }
+    restart: unless-stopped
+
+  user-service:
+    build: ./services/user-service
+    env_file: ./services/user-service/.env
+    environment:
+      MONGO_URI: mongodb://mongo:27017/user_db
+    depends_on:
+      mongo: { condition: service_healthy }
+    restart: unless-stopped
+
+  placement-service:
+    build: ./services/placement-service
+    env_file: ./services/placement-service/.env
+    environment:
+      MONGO_URI: mongodb://mongo:27017/placement_db
+      USER_SERVICE_URL: http://user-service:4002
+    depends_on:
+      mongo: { condition: service_healthy }
+      user-service: { condition: service_started }
+    restart: unless-stopped
+
+  prep-service:
+    build: ./services/prep-service
+    env_file: ./services/prep-service/.env
+    environment:
+      MONGO_URI: mongodb://mongo:27017/prep_db
+    depends_on:
+      mongo: { condition: service_healthy }
+    restart: unless-stopped
 
   gateway:
     image: nginx:1.27-alpine
@@ -10,8 +53,14 @@ services:
     volumes:
       - ./gateway/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./gateway/proxy_params.conf:/etc/nginx/proxy_params.conf:ro
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+    depends_on: [auth-service, user-service, placement-service, prep-service]
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports: ["3000:80"]
+    depends_on: [gateway]
+    restart: unless-stopped
 
 volumes:
   mongo_data:
