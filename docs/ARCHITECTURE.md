@@ -82,7 +82,7 @@ USER_SERVICE_URL (placement-service only).
 - [x] user-service
 - [x] gateway
 - [x] placement-service
-- [ ] prep-service
+- [x] prep-service
 - [ ] frontend
 - [ ] Redis
 - [ ] Dockerize all services

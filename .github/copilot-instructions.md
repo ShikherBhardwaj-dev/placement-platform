@@ -7,3 +7,4 @@ JSON responses as { success, message, data }. Folder layout per service:
 src/{config,controllers,routes,models,middleware}, app.js, server.js.
 Auth: JWT in the Authorization: Bearer header, payload { id, role }, roles: student | admin.
 Always follow docs/ARCHITECTURE.md and docs/API.md. Do not invent endpoints or change the contract; if a change is needed, say so and update the docs.
+Frontend: React (Vite) + react-router-dom + axios + Tailwind in /frontend. Always use the existing src/api.js axios instance (baseURL /api) and useAuth() from src/context/AuthContext.jsx. Never call fetch or axios directly. Follow docs/API.md.
