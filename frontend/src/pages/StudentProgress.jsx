@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { BarChart3, GraduationCap, Gauge } from 'lucide-react'
+import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import api from '../api'
-import ErrorMessage from '../components/ErrorMessage'
-import Loader from '../components/Loader'
+import { Alert, Badge, Card, EmptyState, PageHeader, Skeleton, StatCard } from '../components/ui'
 
 export default function StudentProgress() {
   const [progress, setProgress] = useState(null)
@@ -27,62 +28,74 @@ export default function StudentProgress() {
     return () => { active = false }
   }, [])
 
-  if (loading) return <Loader label="Loading progress..." />
+  if (loading) return (
+    <div className="space-y-6">
+      <PageHeader title="My Progress" description="Review test performance and topic accuracy." />
+      <div className="grid gap-4 sm:grid-cols-2">{[1,2].map((item) => <Card key={item} className="p-5"><Skeleton className="h-12 w-full" /></Card>)}</div>
+      <Card className="p-5"><Skeleton className="h-72 w-full" /></Card>
+    </div>
+  )
 
   const topics = Array.isArray(progress?.topics) ? progress.topics : []
 
   return (
-    <div>
-      <h1 className="text-2xl font-bold text-slate-900">My Progress</h1>
-      <ErrorMessage message={error} />
+    <div className="space-y-6">
+      <PageHeader title="My Progress" description="Review test performance and topic accuracy." />
+      {error && <Alert tone="error" title="Could not load progress">{error}</Alert>}
 
       {progress?.testsTaken === 0 ? (
-        <div className="mt-6 rounded-xl border border-slate-200 bg-white p-6 text-center">
-          <p className="text-slate-600">You have not taken any tests yet.</p>
-          <Link to="/student/tests" className="mt-4 inline-block rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">
-            Browse tests
-          </Link>
-        </div>
+        <EmptyState title="No test progress" description="You have not taken any tests yet."
+          action={<Link to="/student/tests" className="inline-flex h-10 items-center rounded-lg bg-brand-600 px-4 text-sm font-medium text-white hover:bg-brand-700">Browse tests</Link>} />
       ) : (
         progress && (
           <>
-            <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              <div className="rounded-xl border border-slate-200 bg-white p-5">
-                <p className="text-sm text-slate-600">Tests taken</p>
-                <p className="mt-1 text-3xl font-bold text-slate-900">{progress.testsTaken}</p>
-              </div>
-              <div className="rounded-xl border border-slate-200 bg-white p-5">
-                <p className="text-sm text-slate-600">Average percent</p>
-                <p className="mt-1 text-3xl font-bold text-slate-900">{progress.averagePercent}%</p>
-              </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <StatCard icon={GraduationCap} label="Tests taken" value={progress.testsTaken} tone="brand" />
+              <StatCard icon={Gauge} label="Average percent" value={`${progress.averagePercent}%`} tone="green" />
             </div>
 
-            <div className="mt-6 space-y-4 rounded-xl border border-slate-200 bg-white p-5">
-              {topics.length === 0 ? (
-                <p className="text-sm text-slate-600">No topic progress available.</p>
-              ) : (
-                topics.map((topic) => (
-                  <div key={topic.topic}>
-                    <div className="mb-2 flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-2">
-                        <span className="font-medium text-slate-900">{topic.topic}</span>
-                        {topic.accuracy < 50 && (
-                          <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">
-                            Needs work
-                          </span>
-                        )}
-                      </div>
-                      <span className="text-sm text-slate-600">{topic.correct}/{topic.attempted}</span>
-                    </div>
-                    <div className="h-3 overflow-hidden rounded-full bg-slate-100">
-                      <div
-                        className="h-full rounded-full bg-indigo-600"
-                        style={{ width: `${Math.max(0, Math.min(100, topic.accuracy))}%` }}
-                      />
-                    </div>
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(260px,.5fr)]">
+              <Card className="p-5">
+                <div className="flex items-center justify-between">
+                  <div><h2 className="font-semibold text-slate-900">Topic accuracy</h2><p className="mt-1 text-sm text-slate-500">Accuracy across attempted topics</p></div>
+                  <BarChart3 className="h-5 w-5 text-slate-400" />
+                </div>
+                {topics.length === 0 ? (
+                  <p className="mt-5 text-sm text-slate-500">No topic progress available.</p>
+                ) : (
+                  <div className="mt-5 h-72">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={topics} layout="vertical" margin={{ top: 0, right: 20, left: 20, bottom: 0 }}>
+                        <CartesianGrid stroke="#e2e8f0" horizontal={false} />
+                        <XAxis type="number" domain={[0, 100]} tick={{ fill: '#64748b', fontSize: 12 }} axisLine={false} tickLine={false} />
+                        <YAxis type="category" dataKey="topic" width={90} tick={{ fill: '#64748b', fontSize: 12 }} axisLine={false} tickLine={false} />
+                        <Tooltip />
+                        <Bar dataKey="accuracy" fill="#4f46e5" radius={[0, 6, 6, 0]}>
+                          {topics.map((topic) => (
+                            <Cell key={topic.topic} fill={topic.accuracy < 50 ? '#dc2626' : '#4f46e5'} />
+                          ))}
+                        </Bar>
+                      </BarChart>
+                    </ResponsiveContainer>
                   </div>
-                ))
-              )}
+                )}
+              </Card>
+
+              <Card className="p-5">
+                <h2 className="font-semibold text-slate-900">Focus areas</h2>
+                {topics.length === 0 ? (
+                  <p className="mt-3 text-sm text-slate-500">No weak topics yet.</p>
+                ) : (
+                  <ul className="mt-3 divide-y divide-slate-100">
+                    {[...topics].sort((a, b) => a.accuracy - b.accuracy).slice(0, 5).map((topic) => (
+                      <li key={topic.topic} className="flex items-center justify-between gap-3 py-3">
+                        <span className="text-sm text-slate-700">{topic.topic}</span>
+                        <Badge tone={topic.accuracy < 50 ? 'red' : 'amber'}>{topic.accuracy}%</Badge>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Card>
             </div>
           </>
         )

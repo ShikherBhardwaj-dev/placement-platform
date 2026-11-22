@@ -1,20 +1,12 @@
 import { useEffect, useState } from 'react'
+import { Pencil, Plus, Search, Trash2 } from 'lucide-react'
+import { toast } from 'sonner'
 import api from '../api'
-import ErrorMessage from '../components/ErrorMessage'
-import Loader from '../components/Loader'
+import { Alert, Badge, Button, Card, EmptyState, Field, Input, Modal, PageHeader, Select, Skeleton, Textarea } from '../components/ui'
 
 const emptyForm = {
-  companyId: '',
-  title: '',
-  description: '',
-  package: '',
-  location: '',
-  applicationDeadline: '',
-  status: 'open',
-  minCgpa: '0',
-  maxBacklogs: '0',
-  branches: '',
-  requiredSkills: '',
+  companyId: '', title: '', description: '', package: '', location: '', applicationDeadline: '', status: 'open',
+  minCgpa: '0', maxBacklogs: '0', branches: '', requiredSkills: '',
 }
 
 export default function AdminDrives() {
@@ -32,6 +24,9 @@ export default function AdminDrives() {
   const [form, setForm] = useState(emptyForm)
   const [formError, setFormError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [deleteTarget, setDeleteTarget] = useState(null)
+  const [deleteError, setDeleteError] = useState('')
+  const [deleting, setDeleting] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -84,18 +79,14 @@ export default function AdminDrives() {
 
   const openEdit = (drive) => {
     setEditing(drive)
-    const deadline = drive.applicationDeadline
-      ? new Date(drive.applicationDeadline)
-      : null
+    const deadline = drive.applicationDeadline ? new Date(drive.applicationDeadline) : null
     setForm({
       companyId: typeof drive.companyId === 'object' ? drive.companyId?._id || '' : drive.companyId || '',
       title: drive.title || '',
       description: drive.description || '',
       package: drive.package || '',
       location: drive.location || '',
-      applicationDeadline: deadline && !Number.isNaN(deadline.getTime())
-        ? deadline.toISOString().slice(0, 10)
-        : '',
+      applicationDeadline: deadline && !Number.isNaN(deadline.getTime()) ? deadline.toISOString().slice(0, 10) : '',
       status: drive.status || 'open',
       minCgpa: String(drive.eligibility?.minCgpa ?? 0),
       maxBacklogs: String(drive.eligibility?.maxBacklogs ?? 0),
@@ -109,44 +100,18 @@ export default function AdminDrives() {
   const submitForm = async (event) => {
     event.preventDefault()
     setFormError('')
-    if (!form.companyId) {
-      setFormError('Company is required')
-      return
-    }
-    if (!form.title.trim()) {
-      setFormError('Title is required')
-      return
-    }
-    if (!form.applicationDeadline || Number.isNaN(new Date(form.applicationDeadline).getTime())) {
-      setFormError('Valid application deadline is required')
-      return
-    }
+    if (!form.companyId) return setFormError('Company is required')
+    if (!form.title.trim()) return setFormError('Title is required')
+    if (!form.applicationDeadline || Number.isNaN(new Date(form.applicationDeadline).getTime())) return setFormError('Valid application deadline is required')
     const minCgpa = Number(form.minCgpa)
     const maxBacklogs = Number(form.maxBacklogs)
-    if (!Number.isFinite(minCgpa) || minCgpa < 0 || minCgpa > 10) {
-      setFormError('minCgpa must be a number between 0 and 10')
-      return
-    }
-    if (!Number.isFinite(maxBacklogs) || maxBacklogs < 0) {
-      setFormError('maxBacklogs must be a non-negative number')
-      return
-    }
-
+    if (!Number.isFinite(minCgpa) || minCgpa < 0 || minCgpa > 10) return setFormError('minCgpa must be a number between 0 and 10')
+    if (!Number.isFinite(maxBacklogs) || maxBacklogs < 0) return setFormError('maxBacklogs must be a non-negative number')
     const commaArray = (value) => value.split(',').map((item) => item.trim()).filter(Boolean)
     const payload = {
-      companyId: form.companyId,
-      title: form.title.trim(),
-      description: form.description.trim(),
-      package: form.package.trim(),
-      location: form.location.trim(),
-      applicationDeadline: form.applicationDeadline,
-      status: form.status,
-      eligibility: {
-        minCgpa,
-        maxBacklogs,
-        branches: commaArray(form.branches),
-        requiredSkills: commaArray(form.requiredSkills),
-      },
+      companyId: form.companyId, title: form.title.trim(), description: form.description.trim(), package: form.package.trim(),
+      location: form.location.trim(), applicationDeadline: form.applicationDeadline, status: form.status,
+      eligibility: { minCgpa, maxBacklogs, branches: commaArray(form.branches), requiredSkills: commaArray(form.requiredSkills) },
     }
     setSaving(true)
     try {
@@ -159,6 +124,7 @@ export default function AdminDrives() {
       if (appliedStatus) params.status = appliedStatus
       const response = await api.get('/drives', { params })
       setData(response.data.data)
+      toast.success(editing ? 'Drive updated' : 'Drive created')
     } catch (err) {
       setFormError(err.response?.data?.message || 'Could not save drive')
     } finally {
@@ -166,17 +132,23 @@ export default function AdminDrives() {
     }
   }
 
-  const deleteDrive = async (drive) => {
-    if (!window.confirm(`Delete ${drive.title}?`)) return
+  const confirmDelete = async () => {
+    if (!deleteTarget) return
+    setDeleting(true)
+    setDeleteError('')
     try {
-      await api.delete(`/drives/${drive._id}`)
+      await api.delete(`/drives/${deleteTarget._id}`)
       const params = { page, limit: 10 }
       if (appliedSearch) params.search = appliedSearch
       if (appliedStatus) params.status = appliedStatus
       const response = await api.get('/drives', { params })
       setData(response.data.data)
+      setDeleteTarget(null)
+      toast.success('Drive deleted')
     } catch (err) {
-      setError(err.response?.data?.message || 'Could not delete drive')
+      setDeleteError(err.response?.data?.message || 'Could not delete drive')
+    } finally {
+      setDeleting(false)
     }
   }
 
@@ -185,152 +157,71 @@ export default function AdminDrives() {
     const date = new Date(value)
     return Number.isNaN(date.getTime()) ? '-' : date.toLocaleDateString()
   }
-
   const totalPages = Math.max(1, Math.ceil(data.total / data.limit))
 
   return (
-    <div>
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-slate-900">Drives</h1>
-        <button type="button" onClick={openCreate} className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">
-          Add drive
-        </button>
-      </div>
-
-      <form onSubmit={submitFilters} className="mt-5 flex flex-wrap gap-2">
-        <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search drives"
-          className="w-full max-w-sm rounded-md border border-slate-300 px-3 py-2 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" />
-        <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}
-          className="rounded-md border border-slate-300 px-3 py-2">
-          <option value="">All statuses</option>
-          <option value="open">Open</option>
-          <option value="closed">Closed</option>
-        </select>
-        <button type="submit" className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">Filter</button>
-      </form>
-
-      <div className="mt-6">
-        <ErrorMessage message={error} />
-        {loading ? <Loader label="Loading drives..." /> : (
-          <>
-            {data.items.length === 0 ? (
-              <p className="rounded-xl border border-slate-200 bg-white p-6 text-center text-slate-600">No drives found.</p>
-            ) : (
-              <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-                <table className="w-full text-left text-sm">
-                  <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
-                    <tr>
-                      <th className="px-4 py-3 font-medium">Title</th>
-                      <th className="px-4 py-3 font-medium">Company</th>
-                      <th className="px-4 py-3 font-medium">Package</th>
-                      <th className="px-4 py-3 font-medium">Deadline</th>
-                      <th className="px-4 py-3 font-medium">Status</th>
-                      <th className="px-4 py-3 font-medium">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {data.items.map((drive) => (
-                      <tr key={drive._id}>
-                        <td className="px-4 py-3 font-medium text-slate-900">{drive.title || '-'}</td>
-                        <td className="px-4 py-3 text-slate-700">{drive.companyId?.name || '-'}</td>
-                        <td className="px-4 py-3 text-slate-700">{drive.package || '-'}</td>
-                        <td className="px-4 py-3 text-slate-700">{formatDate(drive.applicationDeadline)}</td>
-                        <td className="px-4 py-3 text-slate-700">{drive.status || '-'}</td>
-                        <td className="px-4 py-3">
-                          <button type="button" onClick={() => openEdit(drive)} className="mr-3 text-indigo-600 hover:text-indigo-800">Edit</button>
-                          <button type="button" onClick={() => deleteDrive(drive)} className="text-red-600 hover:text-red-800">Delete</button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-            {data.total > 0 && (
-              <div className="mt-6 flex items-center justify-between rounded-lg border border-slate-200 bg-white px-4 py-3">
-                <button type="button" disabled={page <= 1} onClick={() => setPage((current) => current - 1)}
-                  className="rounded-md border border-slate-300 px-3 py-1.5 text-sm disabled:cursor-not-allowed disabled:opacity-50">Previous</button>
-                <span className="text-sm text-slate-600">Page {page} of {totalPages}</span>
-                <button type="button" disabled={page >= totalPages} onClick={() => setPage((current) => current + 1)}
-                  className="rounded-md border border-slate-300 px-3 py-1.5 text-sm disabled:cursor-not-allowed disabled:opacity-50">Next</button>
-              </div>
-            )}
-          </>
-        )}
-      </div>
-
-      {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white p-6 shadow-xl">
-            <h2 className="text-lg font-semibold text-slate-900">{editing ? 'Edit drive' : 'Add drive'}</h2>
-            <form onSubmit={submitForm} className="mt-4 space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <label className="text-sm font-medium text-slate-700">
-                  Company
-                  <select value={form.companyId} onChange={(event) => setForm({ ...form, companyId: event.target.value })}
-                    className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2">
-                    <option value="">Select a company</option>
-                    {companies.map((company) => <option key={company._id} value={company._id}>{company.name}</option>)}
-                  </select>
-                </label>
-                <label className="text-sm font-medium text-slate-700">
-                  Status
-                  <select value={form.status} onChange={(event) => setForm({ ...form, status: event.target.value })}
-                    className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2">
-                    <option value="open">Open</option>
-                    <option value="closed">Closed</option>
-                  </select>
-                </label>
-              </div>
-              {[
-                ['title', 'Title', 'text'],
-                ['package', 'Package', 'text'],
-                ['location', 'Location', 'text'],
-                ['applicationDeadline', 'Application deadline', 'date'],
-              ].map(([key, label, type]) => (
-                <label key={key} className="block text-sm font-medium text-slate-700">
-                  {label}
-                  <input type={type} value={form[key]} onChange={(event) => setForm({ ...form, [key]: event.target.value })}
-                    className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" />
-                </label>
-              ))}
-              <label className="block text-sm font-medium text-slate-700">
-                Description
-                <textarea value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })}
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" rows="3" />
-              </label>
-              <fieldset className="rounded-lg border border-slate-200 p-4">
-                <legend className="px-2 text-sm font-semibold text-slate-900">Eligibility</legend>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  {[
-                    ['minCgpa', 'Minimum CGPA', 'number'],
-                    ['maxBacklogs', 'Maximum backlogs', 'number'],
-                    ['branches', 'Branches (comma-separated)', 'text'],
-                    ['requiredSkills', 'Required skills (comma-separated)', 'text'],
-                  ].map(([key, label, type]) => (
-                    <label key={key} className="text-sm font-medium text-slate-700">
-                      {label}
-                      <input type={type} min={key === 'minCgpa' ? '0' : key === 'maxBacklogs' ? '0' : undefined}
-                        max={key === 'minCgpa' ? '10' : undefined} step={key === 'minCgpa' ? '0.1' : '1'}
-                        value={form[key]} onChange={(event) => setForm({ ...form, [key]: event.target.value })}
-                        className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" />
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-              <ErrorMessage message={formError} />
-              <div className="flex justify-end gap-2">
-                <button type="button" disabled={saving} onClick={() => setModalOpen(false)}
-                  className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-700">Cancel</button>
-                <button type="submit" disabled={saving}
-                  className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50">
-                  {saving ? 'Saving...' : 'Save'}
-                </button>
-              </div>
-            </form>
-          </div>
+    <div className="space-y-6">
+      <PageHeader title="Drives" description="Manage placement drives and eligibility." actions={<Button onClick={openCreate}><Plus className="h-4 w-4" />Add drive</Button>} />
+      <form onSubmit={submitFilters} className="flex flex-wrap items-center gap-2">
+        <div className="relative w-full sm:max-w-xs">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search drives" className="pl-9" />
         </div>
+        <Select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="w-full sm:w-40">
+          <option value="">All statuses</option><option value="open">Open</option><option value="closed">Closed</option>
+        </Select>
+        <Button type="submit">Filter</Button>
+      </form>
+      {error && <Alert tone="error" title="Could not load drives">{error}</Alert>}
+      {loading ? (
+        <Card className="overflow-hidden"><div className="bg-slate-50 px-4 py-3"><Skeleton className="h-4 w-full" /></div><div className="space-y-1 p-2">{[1,2,3,4,5].map((item) => <Skeleton key={item} className="h-12 w-full" />)}</div></Card>
+      ) : data.items.length === 0 ? (
+        <EmptyState title="No drives found" description="No drives match the current filters." action={<Button onClick={openCreate}><Plus className="h-4 w-4" />Add drive</Button>} />
+      ) : (
+        <>
+          <Card className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">Title</th><th className="px-4 py-3">Company</th><th className="px-4 py-3">Package</th><th className="px-4 py-3">Deadline</th><th className="px-4 py-3">Status</th><th className="px-4 py-3 text-right">Actions</th></tr></thead>
+              <tbody className="divide-y divide-slate-100">
+                {data.items.map((drive) => (
+                  <tr key={drive._id} className="hover:bg-slate-50">
+                    <td className="px-4 py-3 font-medium text-slate-900">{drive.title || '-'}</td><td className="px-4 py-3 text-slate-700">{drive.companyId?.name || '-'}</td><td className="px-4 py-3 text-slate-700">{drive.package || '-'}</td><td className="px-4 py-3 text-slate-700">{formatDate(drive.applicationDeadline)}</td>
+                    <td className="px-4 py-3"><Badge tone={drive.status === 'open' ? 'green' : 'slate'}>{drive.status || '-'}</Badge></td>
+                    <td className="px-4 py-3"><div className="flex justify-end gap-1"><button type="button" onClick={() => openEdit(drive)} aria-label={`Edit ${drive.title}`} title="Edit" className="rounded-lg p-2 text-brand-600 hover:bg-brand-50"><Pencil className="h-4 w-4" /></button><button type="button" onClick={() => { setDeleteError(''); setDeleteTarget(drive) }} aria-label={`Delete ${drive.title}`} title="Delete" className="rounded-lg p-2 text-red-600 hover:bg-red-50"><Trash2 className="h-4 w-4" /></button></div></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Card>
+          {data.total > 0 && <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-4 py-3"><Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>Previous</Button><span className="text-sm text-slate-600">Page {page} of {totalPages}</span><Button variant="secondary" size="sm" disabled={page >= totalPages} onClick={() => setPage((value) => value + 1)}>Next</Button></div>}
+        </>
       )}
+
+      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editing ? 'Edit drive' : 'Add drive'} size="lg" footer={<><Button variant="secondary" disabled={saving} onClick={() => setModalOpen(false)}>Cancel</Button><Button type="submit" form="drive-form" loading={saving}>{saving ? 'Saving...' : 'Save'}</Button></>}>
+        <form id="drive-form" onSubmit={submitForm} className="space-y-5">
+          <section><h3 className="font-semibold text-slate-900">Basics</h3><div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <Field label="Company" error={formError === 'Company is required' ? formError : ''}><Select value={form.companyId} onChange={(event) => setForm({ ...form, companyId: event.target.value })}><option value="">Select a company</option>{companies.map((company) => <option key={company._id} value={company._id}>{company.name}</option>)}</Select></Field>
+            <Field label="Status"><Select value={form.status} onChange={(event) => setForm({ ...form, status: event.target.value })}><option value="open">Open</option><option value="closed">Closed</option></Select></Field>
+            <Field label="Title" error={formError === 'Title is required' ? formError : ''}><Input value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} /></Field>
+            <Field label="Application deadline" error={formError === 'Valid application deadline is required' ? formError : ''}><Input type="date" value={form.applicationDeadline} onChange={(event) => setForm({ ...form, applicationDeadline: event.target.value })} /></Field>
+            <Field label="Package"><Input value={form.package} onChange={(event) => setForm({ ...form, package: event.target.value })} /></Field>
+            <Field label="Location"><Input value={form.location} onChange={(event) => setForm({ ...form, location: event.target.value })} /></Field>
+          </div></section>
+          <section className="border-t border-slate-200 pt-5"><h3 className="font-semibold text-slate-900">Description</h3><div className="mt-4"><Field label="Description"><Textarea value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} /></Field></div></section>
+          <section className="border-t border-slate-200 pt-5"><h3 className="font-semibold text-slate-900">Eligibility</h3><div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <Field label="Minimum CGPA" error={formError === 'minCgpa must be a number between 0 and 10' ? formError : ''}><Input type="number" min="0" max="10" step="0.1" value={form.minCgpa} onChange={(event) => setForm({ ...form, minCgpa: event.target.value })} /></Field>
+            <Field label="Maximum backlogs" error={formError === 'maxBacklogs must be a non-negative number' ? formError : ''}><Input type="number" min="0" step="1" value={form.maxBacklogs} onChange={(event) => setForm({ ...form, maxBacklogs: event.target.value })} /></Field>
+            <Field label="Branches" hint="Comma-separated"><Input value={form.branches} onChange={(event) => setForm({ ...form, branches: event.target.value })} /></Field>
+            <Field label="Required skills" hint="Comma-separated"><Input value={form.requiredSkills} onChange={(event) => setForm({ ...form, requiredSkills: event.target.value })} /></Field>
+          </div></section>
+          {formError && !['Company is required','Title is required','Valid application deadline is required','minCgpa must be a number between 0 and 10','maxBacklogs must be a non-negative number'].includes(formError) && <Alert tone="error" title="Could not save drive">{formError}</Alert>}
+        </form>
+      </Modal>
+
+      <Modal open={Boolean(deleteTarget)} onClose={() => { if (!deleting) setDeleteTarget(null) }} title="Delete drive" footer={<><Button variant="secondary" disabled={deleting} onClick={() => setDeleteTarget(null)}>Cancel</Button><Button variant="danger" loading={deleting} onClick={confirmDelete}>{deleting ? 'Deleting...' : 'Delete'}</Button></>}>
+        <p className="text-sm text-slate-700">Delete <span className="font-medium">{deleteTarget?.title}</span>? This action cannot be undone.</p>
+        {deleteError && <Alert tone="error" className="mt-4" title="Could not delete drive">{deleteError}</Alert>}
+      </Modal>
     </div>
   )
 }

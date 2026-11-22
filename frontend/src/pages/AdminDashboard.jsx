@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { BarChart3, ClipboardList, FlaskConical, FileCheck2 } from 'lucide-react'
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import api from '../api'
 import { Alert, Card, EmptyState, PageHeader, Skeleton, StatCard } from '../components/ui'
 
@@ -43,7 +43,7 @@ export default function AdminDashboard() {
       <div className="grid gap-4 sm:grid-cols-3">
         {[1, 2, 3].map((item) => <Card key={item} className="p-5"><Skeleton className="h-12 w-full" /></Card>)}
       </div>
-      <Card className="p-5"><Skeleton className="h-72 w-full" /></Card>
+      <Card className="p-5"><Skeleton className="h-[260px] w-full" /></Card>
     </div>
   )
 
@@ -55,6 +55,13 @@ export default function AdminDashboard() {
   }))
   const perDrive = stats?.perDrive || []
   const total = statusCounts.reduce((sum, item) => sum + item.count, 0)
+  const statusColors = {
+    Applied: '#3b82f6',
+    Shortlisted: '#d97706',
+    Interview: '#9333ea',
+    Selected: '#16a34a',
+    Rejected: '#dc2626',
+  }
 
   return (
     <div className="space-y-6">
@@ -76,14 +83,16 @@ export default function AdminDashboard() {
               </div>
               <BarChart3 className="h-5 w-5 text-slate-400" />
             </div>
-            <div className="mt-5 h-72">
+            <div className="mt-5 h-[260px]">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={statusCounts} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
                   <CartesianGrid stroke="#e2e8f0" vertical={false} />
                   <XAxis dataKey="_id" tick={{ fill: '#64748b', fontSize: 12 }} axisLine={false} tickLine={false} />
                   <YAxis allowDecimals={false} tick={{ fill: '#64748b', fontSize: 12 }} axisLine={false} tickLine={false} />
                   <Tooltip cursor={{ fill: '#f8fafc' }} />
-                  <Bar dataKey="count" fill="#4f46e5" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="count" radius={[6, 6, 0, 0]}>
+                    {statusCounts.map((item) => <Cell key={item._id} fill={statusColors[item._id]} />)}
+                  </Bar>
                 </BarChart>
               </ResponsiveContainer>
             </div>

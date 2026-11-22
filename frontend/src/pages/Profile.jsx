@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
+import { toast } from 'sonner'
 import api from '../api'
-import ErrorMessage from '../components/ErrorMessage'
-import Loader from '../components/Loader'
+import { Alert, Badge, Button, Card, Field, Input, PageHeader, Skeleton } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 
 export default function Profile() {
@@ -94,6 +94,7 @@ export default function Profile() {
     try {
       await api.put('/users/me', payload)
       setSuccess('Profile updated successfully')
+      toast.success('Profile updated successfully')
     } catch (err) {
       setError(err.response?.data?.message || 'Could not update profile')
     } finally {
@@ -101,53 +102,55 @@ export default function Profile() {
     }
   }
 
-  if (loading) return <Loader label="Loading profile..." />
+  if (loading) return (
+    <div className="space-y-6">
+      <PageHeader title="My Profile" description="Manage your placement details." />
+      <Card className="p-6"><div className="grid gap-4 sm:grid-cols-2">{[1,2,3,4,5,6].map((item) => <Skeleton key={item} className="h-16 w-full" />)}</div></Card>
+    </div>
+  )
 
-  const inputClass = 'w-full rounded-md border border-slate-300 px-3 py-2 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100'
+  const skillPreview = form.skills.split(',').map((skill) => skill.trim()).filter(Boolean)
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <h1 className="text-2xl font-bold text-slate-900">My Profile</h1>
-      <form onSubmit={handleSubmit} className="mt-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="name" className="mb-1 block text-sm font-medium text-slate-700">Name</label>
-            <input id="name" name="name" required maxLength="100" value={form.name} onChange={updateField} className={inputClass} />
+    <div className="space-y-6">
+      <PageHeader title="My Profile" description="Manage your placement details." />
+      <form onSubmit={handleSubmit}>
+        <Card className="overflow-hidden">
+          <section className="p-5 sm:p-6">
+            <h2 className="font-semibold text-slate-900">Personal information</h2>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <Field label="Name"><Input id="name" name="name" required maxLength="100" value={form.name} onChange={updateField} /></Field>
+              <Field label="Phone"><Input id="phone" name="phone" value={form.phone} onChange={updateField} /></Field>
+            </div>
+          </section>
+          <section className="border-t border-slate-200 p-5 sm:p-6">
+            <h2 className="font-semibold text-slate-900">Academic details</h2>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <Field label="Branch"><Input id="branch" name="branch" value={form.branch} onChange={updateField} /></Field>
+              <Field label="CGPA"><Input id="cgpa" name="cgpa" type="number" min="0" max="10" step="0.01" value={form.cgpa} onChange={updateField} /></Field>
+              <Field label="Backlogs"><Input id="backlogs" name="backlogs" type="number" min="0" step="1" value={form.backlogs} onChange={updateField} /></Field>
+              <Field label="Graduation year"><Input id="graduationYear" name="graduationYear" type="number" value={form.graduationYear} onChange={updateField} /></Field>
+            </div>
+          </section>
+          <section className="border-t border-slate-200 p-5 sm:p-6">
+            <h2 className="font-semibold text-slate-900">Skills</h2>
+            <div className="mt-4">
+              <Field label="Skills" hint="Separate skills with commas">
+                <Input id="skills" name="skills" value={form.skills} onChange={updateField} placeholder="JavaScript, React" />
+              </Field>
+              {skillPreview.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {skillPreview.map((skill, index) => <Badge key={`${skill}-${index}`} tone="brand">{skill}</Badge>)}
+                </div>
+              )}
+            </div>
+          </section>
+          <div className="border-t border-slate-200 p-5 sm:p-6">
+            {error && <Alert tone="error" title="Could not save profile" className="mb-4">{error}</Alert>}
+            {success && <Alert tone="success" title="Profile updated" className="mb-4">{success}</Alert>}
+            <Button type="submit" loading={saving}>{saving ? 'Saving...' : 'Save profile'}</Button>
           </div>
-          <div>
-            <label htmlFor="branch" className="mb-1 block text-sm font-medium text-slate-700">Branch</label>
-            <input id="branch" name="branch" value={form.branch} onChange={updateField} className={inputClass} />
-          </div>
-          <div>
-            <label htmlFor="cgpa" className="mb-1 block text-sm font-medium text-slate-700">CGPA</label>
-            <input id="cgpa" name="cgpa" type="number" min="0" max="10" step="0.01" value={form.cgpa} onChange={updateField} className={inputClass} />
-          </div>
-          <div>
-            <label htmlFor="backlogs" className="mb-1 block text-sm font-medium text-slate-700">Backlogs</label>
-            <input id="backlogs" name="backlogs" type="number" min="0" step="1" value={form.backlogs} onChange={updateField} className={inputClass} />
-          </div>
-          <div>
-            <label htmlFor="graduationYear" className="mb-1 block text-sm font-medium text-slate-700">Graduation year</label>
-            <input id="graduationYear" name="graduationYear" type="number" value={form.graduationYear} onChange={updateField} className={inputClass} />
-          </div>
-          <div>
-            <label htmlFor="phone" className="mb-1 block text-sm font-medium text-slate-700">Phone</label>
-            <input id="phone" name="phone" value={form.phone} onChange={updateField} className={inputClass} />
-          </div>
-          <div>
-            <label htmlFor="skills" className="mb-1 block text-sm font-medium text-slate-700">Skills</label>
-            <input id="skills" name="skills" value={form.skills} onChange={updateField} placeholder="JavaScript, React"
-              className={inputClass} />
-          </div>
-        </div>
-        <div className="mt-5 space-y-3">
-          <ErrorMessage message={error} />
-          {success && <div className="rounded-md border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700" role="status">{success}</div>}
-          <button type="submit" disabled={saving}
-            className="rounded-md bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60">
-            {saving ? 'Saving...' : 'Save profile'}
-          </button>
-        </div>
+        </Card>
       </form>
     </div>
   )

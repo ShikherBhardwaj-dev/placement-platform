@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { ChevronDown, ChevronUp, Clock3, ListChecks } from 'lucide-react'
 import api from '../api'
-import ErrorMessage from '../components/ErrorMessage'
-import Loader from '../components/Loader'
+import { Alert, Badge, Button, Card, EmptyState, PageHeader, Skeleton } from '../components/ui'
 
 export default function StudentTests() {
   const [tests, setTests] = useState([])
@@ -66,52 +66,50 @@ export default function StudentTests() {
     return Number.isNaN(date.getTime()) ? '-' : date.toLocaleString()
   }
 
-  if (loading) return <Loader label="Loading tests..." />
+  if (loading) return (
+    <div className="space-y-6">
+      <PageHeader title="Tests" description="Practice and improve your placement readiness." />
+      <div className="grid gap-4 sm:grid-cols-2">{[1,2,3,4].map((item) => <Card key={item} className="p-5"><Skeleton className="h-6 w-2/3" /><Skeleton className="mt-4 h-4 w-full" /><Skeleton className="mt-6 h-10 w-full" /></Card>)}</div>
+    </div>
+  )
 
   const totalPages = Math.max(1, Math.ceil(total / limit))
 
   return (
-    <div>
-      <h1 className="text-2xl font-bold text-slate-900">Tests</h1>
-      <div className="mt-6">
-        <ErrorMessage message={error} />
+    <div className="space-y-6">
+      <PageHeader title="Tests" description="Practice and improve your placement readiness." />
+        {error && <Alert tone="error" title="Could not load tests">{error}</Alert>}
         {tests.length === 0 ? (
-          <div className="rounded-xl border border-slate-200 bg-white p-6 text-center">
-            <p className="text-slate-600">No tests available.</p>
-          </div>
+          <EmptyState title="No tests available" description="There are no practice tests right now." />
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
             {tests.map((test) => (
-              <article key={test._id} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+              <Card key={test._id} className="p-5">
                 <h2 className="text-lg font-semibold text-slate-900">{test.title}</h2>
                 {test.description && <p className="mt-2 text-sm text-slate-600">{test.description}</p>}
-                <div className="mt-4 flex gap-5 text-sm text-slate-700">
-                  <span><strong>{test.duration}</strong> minutes</span>
-                  <span><strong>{test.totalMarks || 0}</strong> questions</span>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Badge tone="slate"><Clock3 className="mr-1 h-3.5 w-3.5" />{test.duration} minutes</Badge>
+                  <Badge tone="slate"><ListChecks className="mr-1 h-3.5 w-3.5" />{test.totalMarks || 0} questions</Badge>
                 </div>
                 <div className="mt-5 flex flex-wrap gap-3">
-                  <Link
-                    to={`/student/tests/${test._id}/take`}
-                    className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
-                  >
-                    Start test
-                  </Link>
-                  <button
+                  <Link to={`/student/tests/${test._id}/take`}><Button>Start test</Button></Link>
+                  <Button
                     type="button"
                     onClick={() => toggleAttempts(test._id)}
-                    className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                    variant="secondary"
                   >
-                    {openAttempts[test._id] ? 'Hide past attempts' : 'Past attempts'}
-                  </button>
+                    {openAttempts[test._id] ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                    {openAttempts[test._id] ? 'Hide attempts' : 'Past attempts'}
+                  </Button>
                 </div>
 
                 {openAttempts[test._id] && (
                   <div className="mt-4 border-t border-slate-200 pt-4">
                     {attemptLoading[test._id] ? (
-                      <Loader label="Loading attempts..." />
+                      <div className="space-y-2"><Skeleton className="h-12 w-full" /><Skeleton className="h-12 w-full" /></div>
                     ) : (
                       <>
-                        <ErrorMessage message={attemptErrors[test._id]} />
+                        {attemptErrors[test._id] && <Alert tone="error" title="Could not load attempts">{attemptErrors[test._id]}</Alert>}
                         {!attemptErrors[test._id] && (attemptData[test._id]?.length || 0) === 0 && (
                           <p className="text-sm text-slate-600">No attempts yet.</p>
                         )}
@@ -122,10 +120,9 @@ export default function StudentTests() {
                                 ? Math.round((attempt.score / attempt.total) * 1000) / 10
                                 : 0
                               return (
-                                <li key={attempt._id} className="rounded-md bg-slate-50 px-3 py-2 text-sm text-slate-700">
-                                  <span className="font-medium">{attempt.score}/{attempt.total}</span>
-                                  <span className="ml-2">{percentage}%</span>
-                                  <span className="ml-3 text-slate-500">{formatDate(attempt.submittedAt)}</span>
+                                <li key={attempt._id} className="flex items-center justify-between gap-3 rounded-lg bg-slate-50 px-3 py-3 text-sm text-slate-700">
+                                  <span><span className="font-medium">{attempt.score}/{attempt.total}</span><span className="ml-3 text-slate-500">{formatDate(attempt.submittedAt)}</span></span>
+                                  <Badge tone={percentage >= 70 ? 'green' : percentage >= 40 ? 'amber' : 'red'}>{percentage}%</Badge>
                                 </li>
                               )
                             })}
@@ -135,32 +132,17 @@ export default function StudentTests() {
                     )}
                   </div>
                 )}
-              </article>
+              </Card>
             ))}
           </div>
         )}
         {tests.length > 0 && totalPages > 1 && (
           <div className="mt-6 flex items-center justify-center gap-3">
-            <button
-              type="button"
-              disabled={page <= 1}
-              onClick={() => setPage((value) => value - 1)}
-              className="rounded-md border border-slate-300 px-3 py-1.5 text-sm disabled:opacity-40"
-            >
-              Previous
-            </button>
+            <Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>Previous</Button>
             <span className="text-sm text-slate-600">Page {page} of {totalPages}</span>
-            <button
-              type="button"
-              disabled={page >= totalPages}
-              onClick={() => setPage((value) => value + 1)}
-              className="rounded-md border border-slate-300 px-3 py-1.5 text-sm disabled:opacity-40"
-            >
-              Next
-            </button>
+            <Button variant="secondary" size="sm" disabled={page >= totalPages} onClick={() => setPage((value) => value + 1)}>Next</Button>
           </div>
         )}
-      </div>
     </div>
   )
 }

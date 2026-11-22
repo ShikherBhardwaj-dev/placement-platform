@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, BriefcaseBusiness, ClipboardList, Clock3, Gauge, GraduationCap, User } from 'lucide-react'
 import api from '../api'
-import { Alert, Card, EmptyState, PageHeader, Skeleton, StatCard } from '../components/ui'
+import { Alert, Badge, Card, EmptyState, PageHeader, Skeleton, StatCard } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 
 export default function StudentDashboard() {
@@ -89,6 +89,14 @@ export default function StudentDashboard() {
     return Number.isNaN(date.getTime()) ? '-' : date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
   }
 
+  const getDaysLeft = (value) => {
+    if (!value) return null
+    const deadline = new Date(value)
+    if (Number.isNaN(deadline.getTime())) return null
+    const now = new Date()
+    return Math.ceil((new Date(deadline.toDateString()) - new Date(now.toDateString())) / 86400000)
+  }
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -143,17 +151,24 @@ export default function StudentDashboard() {
           ) : (
             <div className="mt-4 divide-y divide-slate-100">
               {drives.map((drive) => (
-                <Link key={drive._id} to={`/student/drives/${drive._id}`}
-                  className="flex items-center justify-between gap-4 py-3 first:pt-1 last:pb-0">
-                  <div className="min-w-0">
-                    <p className="truncate font-medium text-slate-900">{drive.title}</p>
-                    <p className="mt-0.5 text-sm text-slate-500">{drive.companyId?.name || 'Unknown company'}</p>
-                  </div>
-                  <div className="shrink-0 text-right">
-                    <p className="text-xs text-slate-500">Deadline</p>
-                    <p className="mt-0.5 text-sm font-medium text-slate-700">{formatDate(drive.applicationDeadline)}</p>
-                  </div>
-                </Link>
+                (() => {
+                  const days = getDaysLeft(drive.applicationDeadline)
+                  const badgeTone = days !== null && days <= 3 ? 'red' : days !== null && days <= 7 ? 'amber' : 'slate'
+                  const badgeText = days === 0 ? 'Closes today' : days === 1 ? '1 day left' : days !== null && days > 0 ? `${days} days left` : days !== null ? 'Deadline passed' : 'No deadline'
+                  return (
+                    <Link key={drive._id} to={`/student/drives/${drive._id}`}
+                      className="flex items-center justify-between gap-4 py-3 first:pt-1 last:pb-0">
+                      <div className="min-w-0">
+                        <p className="truncate font-medium text-slate-900">{drive.title}</p>
+                        <p className="mt-0.5 text-sm text-slate-500">{drive.companyId?.name || 'Unknown company'}</p>
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <Badge tone={badgeTone}>{badgeText}</Badge>
+                        <p className="mt-1 text-xs text-slate-500">{formatDate(drive.applicationDeadline)}</p>
+                      </div>
+                    </Link>
+                  )
+                })()
               ))}
             </div>
           )}
