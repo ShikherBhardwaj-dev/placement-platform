@@ -80,8 +80,8 @@ USER_SERVICE_URL (placement-service only).
 ## Build status
 - [x] auth-service
 - [x] user-service
-- [ ] gateway
-- [ ] placement-service
+- [x] gateway
+- [x] placement-service
 - [ ] prep-service
 - [ ] frontend
 - [ ] Redis
