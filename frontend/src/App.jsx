@@ -11,7 +11,10 @@ import Profile from './pages/Profile'
 import Drives from './pages/Drives'
 import DriveDetail from './pages/DriveDetail'
 import Applications from './pages/Applications'
-import ComingSoon from './pages/ComingSoon'
+import StudentTests from './pages/StudentTests'
+import TakeTest from './pages/TakeTest'
+import TestResult from './pages/TestResult'
+import StudentProgress from './pages/StudentProgress'
 
 function DashboardLayout() {
   return (
@@ -24,8 +27,10 @@ function DashboardLayout() {
           <Route path="drives" element={<Drives />} />
           <Route path="drives/:id" element={<DriveDetail />} />
           <Route path="applications" element={<Applications />} />
-          <Route path="tests" element={<ComingSoon title="Tests" />} />
-          <Route path="progress" element={<ComingSoon title="Progress" />} />
+          <Route path="tests" element={<StudentTests />} />
+          <Route path="tests/:id/take" element={<TakeTest />} />
+          <Route path="tests/:id/result" element={<TestResult />} />
+          <Route path="progress" element={<StudentProgress />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

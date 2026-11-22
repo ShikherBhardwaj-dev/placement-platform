@@ -8,6 +8,7 @@ export default function DriveDetail() {
   const { id } = useParams()
   const [drive, setDrive] = useState(null)
   const [eligibility, setEligibility] = useState(null)
+  const [eligibilityWarning, setEligibilityWarning] = useState('')
   const [alreadyApplied, setAlreadyApplied] = useState(false)
   const [loading, setLoading] = useState(true)
   const [applying, setApplying] = useState(false)
@@ -20,20 +21,31 @@ export default function DriveDetail() {
       setLoading(true)
       setError('')
       setSuccess('')
+      setEligibilityWarning('')
       try {
-        const [driveResponse, eligibilityResponse, applicationsResponse] = await Promise.all([
-          api.get(`/drives/${id}`),
+        const driveResponse = await api.get(`/drives/${id}`)
+        if (!active) return
+        setDrive(driveResponse.data.data)
+
+        const [eligibilityResult, applicationsResult] = await Promise.allSettled([
           api.get(`/drives/${id}/eligibility`),
           api.get('/applications/me'),
         ])
         if (!active) return
-        const driveData = driveResponse.data.data
-        setDrive(driveData)
-        setEligibility(eligibilityResponse.data.data)
-        const applications = applicationsResponse.data.data || []
-        setAlreadyApplied(applications.some((application) =>
-          String(application.driveId?._id || application.driveId) === String(id)
-        ))
+
+        if (eligibilityResult.status === 'fulfilled') {
+          setEligibility(eligibilityResult.value.data.data)
+        } else {
+          setEligibility(null)
+          setEligibilityWarning("Couldn't check eligibility right now")
+        }
+
+        if (applicationsResult.status === 'fulfilled') {
+          const applications = applicationsResult.value.data.data || []
+          setAlreadyApplied(applications.some((application) =>
+            String(application.driveId?._id || application.driveId) === String(id)
+          ))
+        }
       } catch (err) {
         if (active) setError(err.response?.data?.message || 'Could not load drive details')
       } finally {
@@ -76,7 +88,7 @@ export default function DriveDetail() {
   if (!drive) return <ErrorMessage message={error || 'Drive not found'} />
 
   const rules = drive.eligibility || {}
-  const canApply = eligibility?.eligible && !alreadyApplied
+  const canApply = eligibility?.eligible && !alreadyApplied && !eligibilityWarning
 
   const formatDate = (value) => {
     if (!value) return 'No deadline'
@@ -111,7 +123,11 @@ export default function DriveDetail() {
 
         <div className="mt-6 border-t border-slate-200 pt-5">
           <h2 className="font-semibold text-slate-900">Eligibility result</h2>
-          {eligibility?.eligible ? (
+          {eligibilityWarning ? (
+            <p className="mt-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+              {eligibilityWarning}
+            </p>
+          ) : eligibility?.eligible ? (
             <p className="mt-2 rounded-md border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">
               You are eligible to apply.
             </p>

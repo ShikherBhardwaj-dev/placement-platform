@@ -5,11 +5,11 @@ import ErrorMessage from '../components/ErrorMessage'
 import Loader from '../components/Loader'
 
 const statusStyles = {
-  Applied: 'bg-blue-50 text-blue-700 border-blue-200',
-  Shortlisted: 'bg-amber-50 text-amber-700 border-amber-200',
-  Interview: 'bg-purple-50 text-purple-700 border-purple-200',
-  Selected: 'bg-green-50 text-green-700 border-green-200',
-  Rejected: 'bg-red-50 text-red-700 border-red-200',
+  Applied: 'border-blue-200 bg-blue-100 px-2.5 py-1 text-blue-700',
+  Shortlisted: 'border-amber-200 bg-amber-100 px-2.5 py-1 text-amber-700',
+  Interview: 'border-purple-200 bg-purple-100 px-2.5 py-1 text-purple-700',
+  Selected: 'border-green-200 bg-green-100 px-2.5 py-1 text-green-700',
+  Rejected: 'border-red-200 bg-red-100 px-2.5 py-1 text-red-700',
 }
 
 export default function Applications() {
@@ -56,8 +56,8 @@ export default function Applications() {
             </Link>
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-            <table className="min-w-full text-left text-sm">
+          <div className="w-full overflow-x-auto rounded-xl border border-slate-200 bg-white">
+            <table className="w-full min-w-full text-left text-sm">
               <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
                 <tr>
                   <th className="px-4 py-3 font-medium">Drive</th>
