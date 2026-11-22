@@ -3,5 +3,15 @@ services:
     image: mongo:7
     ports: ["27017:27017"]
     volumes: [mongo_data:/data/db]
+
+  gateway:
+    image: nginx:1.27-alpine
+    ports: ["4000:80"]
+    volumes:
+      - ./gateway/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./gateway/proxy_params.conf:/etc/nginx/proxy_params.conf:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
 volumes:
   mongo_data:
