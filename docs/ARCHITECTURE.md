@@ -1,0 +1,88 @@
+# Placement Platform – Architecture
+
+## Overview
+Microservices backend (Node.js + Express + MongoDB), React (Vite) frontend,
+Nginx API gateway, Redis for cache/rate-limit/token blacklist, all run via Docker Compose.
+
+## Services and ports
+| Service | Port | Database | Responsibility |
+|---|---|---|---|
+| gateway (Nginx) | 4000 | – | Single entry point, routes /api/* to services |
+| auth-service | 4001 | auth_db | Register, login, JWT, roles |
+| user-service | 4002 | user_db | Student profiles (branch, CGPA, skills, resume) |
+| placement-service | 4003 | placement_db | Companies, drives, eligibility, applications |
+| prep-service | 4004 | prep_db | Question bank, tests, attempts, progress |
+| frontend (Vite) | 5173 | – | React UI, talks only to the gateway |
+| mongo | 27017 | – | One MongoDB container, separate DB per service |
+| redis | 6379 | – | Cache, rate limiting, token blacklist (added later) |
+
+## Rules
+1. Each service owns its database. A service NEVER reads another service's collections.
+2. Services talk to each other only through REST calls.
+3. The frontend only calls the gateway (http://localhost:4000), never a service directly.
+4. All services share the same JWT_SECRET, so any service can verify a token itself.
+5. Roles: `student` | `admin`. Registration always creates a student. Admins are created by editing the DB or a seed script.
+6. Users are referenced across services by `userId` (the auth-service user _id as a string). No cross-service joins.
+
+## Auth
+- Header: `Authorization: Bearer <jwt>`
+- JWT payload: `{ id, role }`, expires in 1 day
+- Every service has `middleware/auth.middleware.js` exporting `verifyToken` and `requireRole(...roles)` (copy from auth-service).
+
+## Service-to-service calls
+- placement-service → user-service: when a student applies, forward the student's own
+  JWT and call `GET /api/users/me` to get CGPA, branch, backlogs, skills for the eligibility check.
+- Admin views of applicants: placement-service calls `GET /api/users/internal/:id`
+  with header `x-internal-key: <INTERNAL_API_KEY>` (env var shared by services; route not exposed through the gateway).
+
+## Gateway routing
+| Path prefix | Goes to |
+|---|---|
+| /api/auth | auth-service:4001 |
+| /api/users | user-service:4002 |
+| /api/companies, /api/drives, /api/applications | placement-service:4003 |
+| /api/questions, /api/tests, /api/progress | prep-service:4004 |
+
+Block `/api/users/internal` at the gateway.
+
+## Standard response format
+Success: `{ "success": true, "data": ... }`
+Error: `{ "success": false, "message": "..." }`
+Status codes: 200, 201, 400 validation, 401 no/invalid token, 403 wrong role, 404, 409 duplicate, 500.
+
+## Folder layout per service
+```
+service-name/
+  server.js
+  .env
+  Dockerfile
+  package.json
+  src/
+    app.js
+    config/db.js
+    controllers/
+    middleware/
+    models/
+    routes/
+```
+Each service exposes `GET /health`.
+
+## Env vars (each service's .env)
+PORT, MONGO_URI (own database), JWT_SECRET (same everywhere), INTERNAL_API_KEY (same everywhere),
+USER_SERVICE_URL (placement-service only).
+
+## Redis usage (later)
+- Cache drive and company listings (placement-service)
+- Rate-limit login attempts and API calls per IP/user (auth-service, gateway)
+- Blacklist JWTs on logout (auth-service)
+- Temporary in-progress test state (prep-service)
+
+## Build status
+- [x] auth-service
+- [ ] user-service
+- [ ] gateway
+- [ ] placement-service
+- [ ] prep-service
+- [ ] frontend
+- [ ] Redis
+- [ ] Dockerize all services

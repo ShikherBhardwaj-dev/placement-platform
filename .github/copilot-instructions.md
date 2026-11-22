@@ -6,3 +6,4 @@ Conventions: CommonJS, async/await, try/catch, input validation,
 JSON responses as { success, message, data }. Folder layout per service:
 src/{config,controllers,routes,models,middleware}, app.js, server.js.
 Auth: JWT in the Authorization: Bearer header, payload { id, role }, roles: student | admin.
+Always follow docs/ARCHITECTURE.md and docs/API.md. Do not invent endpoints or change the contract; if a change is needed, say so and update the docs.
