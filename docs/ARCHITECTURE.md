@@ -74,7 +74,13 @@ USER_SERVICE_URL (placement-service only), REDIS_URL (auth, user, placement, pre
 
 ## Redis usage
 - Rate-limit login attempts per IP and email (auth-service; 5 failed attempts per 15 minutes)
-- Cache drive and company listings (placement-service)
+- Cache the final `GET /api/drives` list response in placement-service for 60 seconds.
+  Keys include the `drives:version` value (missing means `0`) and a SHA-256 hash of
+  the normalized query and user role. Drive and company create/update/delete writes
+  increment `drives:version` after success to invalidate all cached list pages.
+  Redis errors are logged and caching fails open to MongoDB. Drive details,
+  eligibility responses, and company lists are not cached. The drive list contains
+  no application-derived data, so applying to a drive does not invalidate this cache.
 - Blacklist JWTs on logout until their expiration (all services check the blacklist)
 - Temporary in-progress test state (prep-service)
 

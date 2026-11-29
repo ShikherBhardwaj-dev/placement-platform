@@ -38,7 +38,7 @@ Models:
 | POST 🔒 [admin] | /api/companies | create |
 | PUT 🔒 [admin] | /api/companies/:id | update |
 | DELETE 🔒 [admin] | /api/companies/:id | delete |
-| GET 🔒 | /api/drives | query: status, companyId, search, page, limit |
+| GET 🔒 | /api/drives | query: status, companyId, search, page, limit; `X-Cache: HIT` when served from Redis, otherwise `MISS` (including Redis unavailable) |
 | GET 🔒 | /api/drives/:id | one drive |
 | POST 🔒 [admin] | /api/drives | create with eligibility |
 | PUT 🔒 [admin] | /api/drives/:id | update |

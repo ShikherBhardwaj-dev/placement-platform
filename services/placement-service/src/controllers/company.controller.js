@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const Company = require('../models/Company');
 const Drive = require('../models/Drive');
+const driveListCache = require('../utils/driveListCache');
 
 const allowedFields = ['name', 'description', 'website', 'industry', 'logoUrl'];
 const pickAllowed = (body) =>
@@ -45,6 +46,7 @@ exports.getById = async (req, res) => {
 exports.create = async (req, res) => {
   try {
     const company = await Company.create(pickAllowed(req.body));
+    await driveListCache.invalidate();
     res.status(201).json({ success: true, data: company });
   } catch (e) {
     if (e.code === 11000) return res.status(409).json({ success: false, message: 'Company already exists' });
@@ -62,6 +64,7 @@ exports.update = async (req, res) => {
       runValidators: true,
     });
     if (!company) return res.status(404).json({ success: false, message: 'Company not found' });
+    await driveListCache.invalidate();
     res.json({ success: true, data: company });
   } catch (e) {
     if (e.code === 11000) return res.status(409).json({ success: false, message: 'Company already exists' });
@@ -78,6 +81,7 @@ exports.remove = async (req, res) => {
       return res.status(409).json({ success: false, message: 'Company has existing drives' });
     const company = await Company.findByIdAndDelete(req.params.id);
     if (!company) return res.status(404).json({ success: false, message: 'Company not found' });
+    await driveListCache.invalidate();
     res.json({ success: true, data: company });
   } catch (e) {
     res.status(500).json({ success: false, message: e.message });

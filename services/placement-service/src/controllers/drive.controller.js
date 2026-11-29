@@ -1,6 +1,9 @@
 const mongoose = require('mongoose');
+const { createHash } = require('crypto');
 const Drive = require('../models/Drive');
 const Company = require('../models/Company');
+const redis = require('../config/redis');
+const driveListCache = require('../utils/driveListCache');
 
 const topFields = ['companyId', 'title', 'description', 'package', 'location', 'eligibility', 'applicationDeadline', 'status'];
 
@@ -43,6 +46,7 @@ const validateEligibility = (eligibility) => {
 };
 
 exports.list = async (req, res) => {
+  res.set('X-Cache', 'MISS');
   try {
     const page = Number.parseInt(req.query.page, 10) || 1;
     const limit = Number.parseInt(req.query.limit, 10) || 10;
@@ -62,11 +66,43 @@ exports.list = async (req, res) => {
     }
     if (req.query.search) filter.title = { $regex: req.query.search, $options: 'i' };
 
+    const normalizedQuery = { page, limit };
+    if (filter.status) normalizedQuery.status = filter.status;
+    if (filter.companyId) normalizedQuery.companyId = String(filter.companyId);
+    if (filter.title) normalizedQuery.search = req.query.search;
+    const version = await driveListCache.getVersion();
+    let cacheKey;
+    if (version !== null) {
+      const queryHash = createHash('sha256')
+        .update(`${JSON.stringify(normalizedQuery)}|${req.user.role}`)
+        .digest('hex');
+      cacheKey = `drives:list:v${version}:${queryHash}`;
+      try {
+        const cached = await redis.get(cacheKey);
+        if (cached !== null) {
+          const responseBody = JSON.parse(cached);
+          res.set('X-Cache', 'HIT');
+          return res.json(responseBody);
+        }
+      } catch (error) {
+        console.error('[placement-service] Drive list cache read failed:', error.message);
+        cacheKey = null;
+      }
+    }
+
     const [items, total] = await Promise.all([
       Drive.find(filter).populate('companyId', 'name').sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit),
       Drive.countDocuments(filter),
     ]);
-    res.json({ success: true, data: { items, page, limit, total } });
+    const responseBody = { success: true, data: { items, page, limit, total } };
+    if (cacheKey) {
+      try {
+        await redis.setEx(cacheKey, 60, JSON.stringify(responseBody));
+      } catch (error) {
+        console.error('[placement-service] Drive list cache write failed:', error.message);
+      }
+    }
+    res.json(responseBody);
   } catch (e) {
     res.status(500).json({ success: false, message: e.message });
   }
@@ -104,6 +140,7 @@ exports.create = async (req, res) => {
     const data = pickTopFields(req.body);
     if (eligibility) data.eligibility = eligibility;
     const drive = await Drive.create(data);
+    await driveListCache.invalidate();
     res.status(201).json({ success: true, data: drive });
   } catch (e) {
     if (e.name === 'ValidationError') return res.status(400).json({ success: false, message: e.message });
@@ -144,6 +181,7 @@ exports.update = async (req, res) => {
     }
     const drive = await Drive.findByIdAndUpdate(req.params.id, data, { new: true, runValidators: true });
     if (!drive) return res.status(404).json({ success: false, message: 'Drive not found' });
+    await driveListCache.invalidate();
     res.json({ success: true, data: await Drive.findById(drive._id).populate('companyId', 'name') });
   } catch (e) {
     if (e.name === 'ValidationError') return res.status(400).json({ success: false, message: e.message });
@@ -157,6 +195,7 @@ exports.remove = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Invalid drive id' });
     const drive = await Drive.findByIdAndDelete(req.params.id);
     if (!drive) return res.status(404).json({ success: false, message: 'Drive not found' });
+    await driveListCache.invalidate();
     res.json({ success: true, data: drive });
   } catch (e) {
     res.status(500).json({ success: false, message: e.message });
