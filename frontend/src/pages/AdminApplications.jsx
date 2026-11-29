@@ -1,17 +1,20 @@
 import { useEffect, useState } from 'react'
-import { ClipboardList } from 'lucide-react'
+import {
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
+  ClipboardList,
+  Filter,
+  GraduationCap,
+  Loader2,
+  Mail,
+  User,
+} from 'lucide-react'
 import api from '../api'
 import { Alert, Badge, Button, Card, EmptyState, PageHeader, Select, Skeleton, StatusBadge } from '../components/ui'
+import { PageContainer } from '../components/extras'
 
 const applicationStatuses = ['Applied', 'Shortlisted', 'Interview', 'Selected', 'Rejected']
-
-const statusStyles = {
-  Applied: 'border-blue-200 bg-blue-50 text-blue-700',
-  Shortlisted: 'border-amber-200 bg-amber-50 text-amber-700',
-  Interview: 'border-purple-200 bg-purple-50 text-purple-700',
-  Selected: 'border-green-200 bg-green-50 text-green-700',
-  Rejected: 'border-red-200 bg-red-50 text-red-700',
-}
 
 export default function AdminApplications() {
   const [driveFilter, setDriveFilter] = useState('')
@@ -71,12 +74,22 @@ export default function AdminApplications() {
     const previousStatus = application.status
     setUpdatingId(application._id)
     setError('')
-    setData((current) => ({ ...current, items: current.items.map((item) => item._id === application._id ? { ...item, status: nextStatus } : item) }))
+    setData((current) => ({
+      ...current,
+      items: current.items.map((item) =>
+        item._id === application._id ? { ...item, status: nextStatus } : item
+      ),
+    }))
     try {
       await api.put(`/applications/${application._id}/status`, { status: nextStatus })
     } catch (err) {
       setError(err.response?.data?.message || 'Could not update application status')
-      setData((current) => ({ ...current, items: current.items.map((item) => item._id === application._id ? { ...item, status: previousStatus } : item) }))
+      setData((current) => ({
+        ...current,
+        items: current.items.map((item) =>
+          item._id === application._id ? { ...item, status: previousStatus } : item
+        ),
+      }))
     } finally {
       setUpdatingId('')
     }
@@ -85,50 +98,179 @@ export default function AdminApplications() {
   const formatDate = (value) => {
     if (!value) return '-'
     const date = new Date(value)
-    return Number.isNaN(date.getTime()) ? '-' : date.toLocaleDateString()
+    return Number.isNaN(date.getTime())
+      ? '-'
+      : date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
   }
+
   const totalPages = Math.max(1, Math.ceil(data.total / data.limit))
 
   return (
-    <div className="space-y-6">
-      <PageHeader title="Applications" description="Review applicants and update application status." />
-      <form onSubmit={submitFilters} className="flex flex-wrap gap-2">
-        <Select value={driveFilter} onChange={(event) => setDriveFilter(event.target.value)} className="w-full sm:w-56"><option value="">All drives</option>{drives.map((drive) => <option key={drive._id} value={drive._id}>{drive.title}</option>)}</Select>
-        <Select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="w-full sm:w-44"><option value="">All statuses</option>{applicationStatuses.map((status) => <option key={status} value={status}>{status}</option>)}</Select>
-        <Button type="submit">Filter</Button>
+    <PageContainer>
+      {/* Header */}
+      <div className="border-b border-slate-200/80 pb-5">
+        <div className="flex items-center gap-2">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+            Application Pipeline
+          </h1>
+          <span className="rounded-full bg-slate-100 text-slate-700 px-2.5 py-0.5 text-xs font-semibold border border-slate-200">
+            {data.total} applicants
+          </span>
+        </div>
+        <p className="mt-1 text-sm text-slate-500">
+          Review candidates, update recruitment pipeline stages, and manage interview advancement.
+        </p>
+      </div>
+
+      {/* Filters Bar */}
+      <form onSubmit={submitFilters} className="flex flex-wrap items-center gap-2.5">
+        <Select
+          value={driveFilter}
+          onChange={(event) => setDriveFilter(event.target.value)}
+          className="w-full sm:w-60"
+        >
+          <option value="">All placement drives</option>
+          {drives.map((drive) => (
+            <option key={drive._id} value={drive._id}>{drive.title}</option>
+          ))}
+        </Select>
+
+        <Select
+          value={statusFilter}
+          onChange={(event) => setStatusFilter(event.target.value)}
+          className="w-full sm:w-44"
+        >
+          <option value="">All statuses</option>
+          {applicationStatuses.map((status) => (
+            <option key={status} value={status}>{status}</option>
+          ))}
+        </Select>
+
+        <Button type="submit" variant="secondary" size="md" className="font-semibold text-xs shadow-2xs">
+          Apply Filters
+        </Button>
       </form>
-      {error && <Alert tone="error" title="Could not load applications">{error}</Alert>}
+
+      {error && <Alert tone="error" title="Pipeline Error">{error}</Alert>}
+
       {loading ? (
-        <Card className="overflow-hidden"><div className="bg-slate-50 px-4 py-3"><Skeleton className="h-4 w-full" /></div><div className="space-y-1 p-2">{[1,2,3,4,5].map((item) => <Skeleton key={item} className="h-16 w-full" />)}</div></Card>
+        <Card className="overflow-hidden border border-slate-200/80 bg-white rounded-2xl shadow-xs">
+          <div className="bg-slate-50 px-6 py-4 border-b border-slate-200/80">
+            <Skeleton className="h-4 w-48" />
+          </div>
+          <div className="p-4 space-y-3">
+            {[1, 2, 3, 4, 5].map((item) => (
+              <Skeleton key={item} className="h-14 w-full rounded-xl" />
+            ))}
+          </div>
+        </Card>
       ) : data.items.length === 0 ? (
         <EmptyState
           icon={ClipboardList}
           title="No applications found"
-          description="No student applications match the current filters."
+          description={
+            appliedDrive || appliedStatus
+              ? 'No student applications match the selected drive or status filter. Try resetting filters.'
+              : 'No applications have been submitted by students yet.'
+          }
         />
       ) : (
         <>
-          <Card className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">Applicant</th><th className="px-4 py-3">Branch</th><th className="px-4 py-3">CGPA</th><th className="px-4 py-3">Skills</th><th className="px-4 py-3">Drive</th><th className="px-4 py-3">Applied</th><th className="px-4 py-3">Status</th></tr></thead>
-              <tbody className="divide-y divide-slate-100">
-                {data.items.map((application) => (
-                  <tr key={application._id} className="transition hover:bg-slate-50">
-                    <td className="px-4 py-3"><div className="flex items-center gap-2"><StatusBadge status={application.status || 'Applied'} /><span className="font-medium text-slate-900">{application.applicant?.name || 'Unknown applicant'}</span></div></td>
-                    <td className="px-4 py-3 text-slate-700">{application.applicant?.branch || '-'}</td>
-                    <td className="px-4 py-3 text-slate-700">{application.applicant?.cgpa ?? '-'}</td>
-                    <td className="max-w-xs px-4 py-3">{Array.isArray(application.applicant?.skills) && application.applicant.skills.length > 0 ? <div className="flex flex-wrap gap-1">{application.applicant.skills.map((skill) => <Badge key={skill} tone="slate">{skill}</Badge>)}</div> : '-'}</td>
-                    <td className="px-4 py-3 text-slate-700">{application.driveId?.title || '-'}</td>
-                    <td className="px-4 py-3 text-slate-700">{formatDate(application.appliedAt)}</td>
-                    <td className="px-4 py-3"><Select aria-label="Application status" value={application.status} disabled={updatingId === application._id} onChange={(event) => changeStatus(application, event.target.value)} className={`h-8 rounded-full px-2.5 py-1 text-xs font-medium transition ${statusStyles[application.status] || ''}`}>{applicationStatuses.map((status) => <option key={status} value={status}>{status}</option>)}</Select></td>
+          <Card className="overflow-hidden border border-slate-200/80 bg-white rounded-2xl shadow-xs">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <tr>
+                    <th className="px-6 py-3.5">Candidate</th>
+                    <th className="px-6 py-3.5">Drive / Position</th>
+                    <th className="px-6 py-3.5">Applied Date</th>
+                    <th className="px-6 py-3.5">Current Status</th>
+                    <th className="px-6 py-3.5 text-right">Update Stage</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {data.items.map((application) => {
+                    const isUpdating = updatingId === application._id
+                    const studentName = application.studentId?.name || 'Student'
+                    const studentEmail = application.studentId?.email || ''
+
+                    return (
+                      <tr
+                        key={application._id}
+                        className="transition duration-150 hover:bg-slate-50/70 group"
+                      >
+                        <td className="px-6 py-4">
+                          <div>
+                            <p className="font-bold text-slate-900 group-hover:text-brand-600 transition-colors">
+                              {studentName}
+                            </p>
+                            {studentEmail && (
+                              <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
+                                <Mail className="h-3 w-3 text-slate-400" />
+                                {studentEmail}
+                              </p>
+                            )}
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 font-semibold text-slate-800 text-xs">
+                          {application.driveId?.title || 'Unknown Drive'}
+                        </td>
+                        <td className="px-6 py-4 text-xs text-slate-600 tabular-nums">
+                          {formatDate(application.appliedAt)}
+                        </td>
+                        <td className="px-6 py-4">
+                          <StatusBadge status={application.status || 'Applied'} />
+                        </td>
+                        <td className="px-6 py-4 text-right">
+                          <div className="inline-flex items-center gap-2">
+                            {isUpdating && <Loader2 className="h-4 w-4 animate-spin text-brand-600" />}
+                            <select
+                              value={application.status || 'Applied'}
+                              disabled={isUpdating}
+                              onChange={(event) => changeStatus(application, event.target.value)}
+                              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-2xs focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 cursor-pointer disabled:opacity-50"
+                            >
+                              {applicationStatuses.map((st) => (
+                                <option key={st} value={st}>{st}</option>
+                              ))}
+                            </select>
+                          </div>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
           </Card>
-          {data.total > 0 && <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-4 py-3"><Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>Previous</Button><span className="text-sm text-slate-600">Page {page} of {totalPages}</span><Button variant="secondary" size="sm" disabled={page >= totalPages} onClick={() => setPage((value) => value + 1)}>Next</Button></div>}
+
+          {data.total > 0 && totalPages > 1 && (
+            <div className="flex items-center justify-between rounded-2xl border border-slate-200/80 bg-white px-5 py-3.5 shadow-xs">
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={page <= 1}
+                onClick={() => setPage((v) => v - 1)}
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+                Previous
+              </Button>
+              <span className="text-xs font-semibold text-slate-600 tabular-nums">
+                Page {page} of {totalPages}
+              </span>
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={page >= totalPages}
+                onClick={() => setPage((v) => v + 1)}
+              >
+                Next
+                <ChevronRight className="h-3.5 w-3.5" />
+              </Button>
+            </div>
+          )}
         </>
       )}
-    </div>
+    </PageContainer>
   )
 }

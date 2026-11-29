@@ -1,8 +1,22 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronDown, ChevronUp, Clock3, ListChecks } from 'lucide-react'
+import {
+  ArrowRight,
+  CheckCircle2,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  Clock3,
+  GraduationCap,
+  History,
+  ListChecks,
+  Play,
+  Sparkles,
+} from 'lucide-react'
 import api from '../api'
 import { Alert, Badge, Button, Card, EmptyState, PageHeader, Skeleton } from '../components/ui'
+import { PageContainer } from '../components/extras'
 
 export default function StudentTests() {
   const [tests, setTests] = useState([])
@@ -67,86 +81,182 @@ export default function StudentTests() {
   }
 
   if (loading) return (
-    <div className="space-y-6">
-      <PageHeader title="Tests" description="Practice and improve your placement readiness." />
-      <div className="grid gap-4 sm:grid-cols-2">{[1,2,3,4].map((item) => <Card key={item} className="p-5"><Skeleton className="h-6 w-2/3" /><Skeleton className="mt-4 h-4 w-full" /><Skeleton className="mt-6 h-10 w-full" /></Card>)}</div>
-    </div>
+    <PageContainer>
+      <PageHeader
+        title="Practice & Assessment Tests"
+        description="Prepare for online placement rounds with timed topic-based tests."
+      />
+      <div className="grid gap-5 sm:grid-cols-2">
+        {[1, 2, 3, 4].map((item) => (
+          <Card key={item} className="p-6 space-y-4">
+            <Skeleton className="h-6 w-3/4 rounded-lg" />
+            <Skeleton className="h-12 w-full rounded-lg" />
+            <div className="flex gap-2">
+              <Skeleton className="h-6 w-20 rounded-md" />
+              <Skeleton className="h-6 w-24 rounded-md" />
+            </div>
+            <Skeleton className="h-10 w-full rounded-xl pt-2" />
+          </Card>
+        ))}
+      </div>
+    </PageContainer>
   )
 
   const totalPages = Math.max(1, Math.ceil(total / limit))
 
   return (
-    <div className="space-y-6">
-      <PageHeader title="Tests" description="Practice and improve your placement readiness." />
-        {error && <Alert tone="error" title="Could not load tests">{error}</Alert>}
-        {tests.length === 0 ? (
-          <EmptyState
-            icon={ListChecks}
-            title="No tests available"
-            description="There are no practice tests available right now. Please check back later."
-          />
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2">
-            {tests.map((test) => (
-              <Card key={test._id} className="p-5 transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
-                <h2 className="text-lg font-semibold text-slate-900">{test.title}</h2>
-                {test.description && <p className="mt-2 text-sm text-slate-600">{test.description}</p>}
-                <div className="mt-4 flex flex-wrap gap-2">
-                  <Badge tone="slate"><Clock3 className="mr-1 h-3.5 w-3.5" />{test.duration} minutes</Badge>
-                  <Badge tone="slate"><ListChecks className="mr-1 h-3.5 w-3.5" />{test.totalMarks || 0} questions</Badge>
-                </div>
-                <div className="mt-5 flex flex-wrap gap-3">
-                  <Link to={`/student/tests/${test._id}/take`}><Button>Start test</Button></Link>
-                  <Button
-                    type="button"
-                    onClick={() => toggleAttempts(test._id)}
-                    variant="secondary"
-                  >
-                    {openAttempts[test._id] ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-                    {openAttempts[test._id] ? 'Hide attempts' : 'Past attempts'}
-                  </Button>
-                </div>
+    <PageContainer>
+      <div className="border-b border-slate-200/80 pb-5">
+        <div className="flex items-center gap-2">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+            Practice & Assessment Tests
+          </h1>
+          <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700 border border-brand-200">
+            {total} available
+          </span>
+        </div>
+        <p className="mt-1 text-sm text-slate-500">
+          Hone your DSA, Aptitude, and technical problem-solving skills under timed test conditions.
+        </p>
+      </div>
 
-                {openAttempts[test._id] && (
-                  <div className="mt-4 border-t border-slate-200 pt-4">
-                    {attemptLoading[test._id] ? (
-                      <div className="space-y-2"><Skeleton className="h-12 w-full" /><Skeleton className="h-12 w-full" /></div>
-                    ) : (
-                      <>
-                        {attemptErrors[test._id] && <Alert tone="error" title="Could not load attempts">{attemptErrors[test._id]}</Alert>}
-                        {!attemptErrors[test._id] && (attemptData[test._id]?.length || 0) === 0 && (
-                          <p className="text-sm text-slate-600">No attempts yet.</p>
+      {error && <Alert tone="error" title="Could not load tests">{error}</Alert>}
+
+      {tests.length === 0 ? (
+        <EmptyState
+          icon={ListChecks}
+          title="No tests available"
+          description="There are no practice tests published yet. Check back soon for upcoming assessments."
+        />
+      ) : (
+        <>
+          <div className="grid gap-5 sm:grid-cols-2">
+            {tests.map((test) => {
+              const isOpen = openAttempts[test._id]
+              const attempts = attemptData[test._id] || []
+              const isAttemptLoading = attemptLoading[test._id]
+              const attemptError = attemptErrors[test._id]
+
+              return (
+                <Card
+                  key={test._id}
+                  className="p-6 border border-slate-200/80 bg-white rounded-2xl shadow-xs hover:border-slate-300 transition duration-150 flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h2 className="text-lg font-bold text-slate-900 line-clamp-1">
+                          {test.title}
+                        </h2>
+                        {test.description && (
+                          <p className="mt-1.5 text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                            {test.description}
+                          </p>
                         )}
-                        {attemptData[test._id]?.length > 0 && (
-                          <ul className="space-y-2">
-                            {attemptData[test._id].map((attempt) => {
-                              const percentage = attempt.total > 0
-                                ? Math.round((attempt.score / attempt.total) * 1000) / 10
-                                : 0
-                              return (
-                                <li key={attempt._id} className="flex items-center justify-between gap-3 rounded-lg bg-slate-50 px-3 py-3 text-sm text-slate-700 transition hover:bg-slate-100/70">
-                                  <span><span className="font-medium">{attempt.score}/{attempt.total}</span><span className="ml-3 text-slate-500">{formatDate(attempt.submittedAt)}</span></span>
-                                  <Badge tone={percentage >= 70 ? 'green' : percentage >= 40 ? 'amber' : 'red'}>{percentage}%</Badge>
-                                </li>
-                              )
-                            })}
-                          </ul>
+                      </div>
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+                        <GraduationCap className="h-5 w-5" />
+                      </div>
+                    </div>
+
+                    <div className="mt-4 flex flex-wrap gap-2 text-xs">
+                      <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 font-semibold text-slate-700 border border-slate-200/60">
+                        <Clock3 className="h-3.5 w-3.5 text-slate-400" />
+                        {test.duration} minutes
+                      </span>
+                      <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 font-semibold text-slate-700 border border-slate-200/60">
+                        <ListChecks className="h-3.5 w-3.5 text-slate-400" />
+                        {test.totalMarks || 0} questions
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="mt-6 pt-4 border-t border-slate-100">
+                    <div className="flex items-center gap-3">
+                      <Link to={`/student/tests/${test._id}/take`} className="flex-1">
+                        <Button className="w-full font-semibold shadow-xs">
+                          <Play className="h-3.5 w-3.5 fill-current" />
+                          Start test
+                        </Button>
+                      </Link>
+                      <Button
+                        variant="secondary"
+                        onClick={() => toggleAttempts(test._id)}
+                        className="text-xs font-semibold"
+                      >
+                        <History className="h-3.5 w-3.5" />
+                        {isOpen ? 'Hide history' : 'Past attempts'}
+                        {isOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                      </Button>
+                    </div>
+
+                    {/* Attempts Dropdown */}
+                    {isOpen && (
+                      <div className="mt-4 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 text-xs animate-in fade-in duration-150">
+                        <p className="font-bold text-slate-800 mb-2">Previous Submissions</p>
+                        {isAttemptLoading ? (
+                          <Skeleton className="h-10 w-full rounded-lg" />
+                        ) : attemptError ? (
+                          <p className="text-rose-600">{attemptError}</p>
+                        ) : attempts.length === 0 ? (
+                          <p className="text-slate-500 italic">No previous attempts recorded.</p>
+                        ) : (
+                          <div className="space-y-2">
+                            {attempts.map((att, idx) => (
+                              <div
+                                key={att._id || idx}
+                                className="flex items-center justify-between rounded-lg bg-white p-2.5 border border-slate-200/60 shadow-2xs"
+                              >
+                                <div>
+                                  <span className="font-semibold text-slate-800">
+                                    Score: {att.score} / {att.total}
+                                  </span>
+                                  <span className="text-slate-400 ml-2 font-mono text-[10px]">
+                                    ({Math.round((att.score / (att.total || 1)) * 100)}%)
+                                  </span>
+                                </div>
+                                <span className="text-[11px] text-slate-500 tabular-nums">
+                                  {formatDate(att.createdAt)}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
                         )}
-                      </>
+                      </div>
                     )}
                   </div>
-                )}
-              </Card>
-            ))}
+                </Card>
+              )
+            })}
           </div>
-        )}
-        {tests.length > 0 && totalPages > 1 && (
-          <div className="mt-6 flex items-center justify-center gap-3">
-            <Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>Previous</Button>
-            <span className="text-sm text-slate-600">Page {page} of {totalPages}</span>
-            <Button variant="secondary" size="sm" disabled={page >= totalPages} onClick={() => setPage((value) => value + 1)}>Next</Button>
-          </div>
-        )}
-    </div>
+
+          {data.total > 0 && totalPages > 1 && (
+            <div className="flex items-center justify-between rounded-2xl border border-slate-200/80 bg-white px-5 py-3.5 shadow-xs">
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={page <= 1}
+                onClick={() => setPage((v) => v - 1)}
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+                Previous
+              </Button>
+              <span className="text-xs font-semibold text-slate-600 tabular-nums">
+                Page {page} of {totalPages}
+              </span>
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={page >= totalPages}
+                onClick={() => setPage((v) => v + 1)}
+              >
+                Next
+                <ChevronRight className="h-3.5 w-3.5" />
+              </Button>
+            </div>
+          )}
+        </>
+      )}
+    </PageContainer>
   )
 }

@@ -1,6 +1,15 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { BriefcaseBusiness, CheckCircle2, GraduationCap, ShieldCheck } from 'lucide-react'
+import {
+  ArrowRight,
+  BriefcaseBusiness,
+  CheckCircle2,
+  GraduationCap,
+  Lock,
+  Mail,
+  ShieldCheck,
+  Sparkles,
+} from 'lucide-react'
 import { Alert, Button, Card, Field, Input } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 
@@ -27,56 +36,171 @@ export default function Login() {
   }
 
   return (
-    <main className="grid min-h-screen bg-slate-50 lg:grid-cols-2">
-      <section className="hidden flex-col justify-between bg-brand-700 p-10 text-white lg:flex lg:p-14">
-        <Link to="/" className="flex items-center gap-3 font-semibold">
-          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10">
-            <BriefcaseBusiness className="h-5 w-5" />
-          </span>
-          Placement Platform
-        </Link>
-        <div className="max-w-md">
-          <h2 className="text-4xl font-semibold leading-tight">Build your career with clarity.</h2>
-          <p className="mt-4 text-brand-100">Everything you need to discover opportunities and prepare for placements.</p>
-          <div className="mt-8 space-y-4">
+    <main className="grid min-h-screen bg-slate-50/70 lg:grid-cols-12 page-enter">
+      {/* Left Brand Panel */}
+      <section className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-indigo-800 via-indigo-700 to-violet-900 p-10 text-white lg:col-span-5 lg:flex xl:col-span-6 xl:p-14">
+        {/* Decorative background shapes */}
+        <div
+          className="pointer-events-none absolute -left-20 -top-20 h-96 w-96 rounded-full bg-white/10 blur-3xl"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute -bottom-24 -right-12 h-96 w-96 rounded-full bg-violet-400/20 blur-3xl"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute left-1/3 top-1/2 h-64 w-64 -translate-y-1/2 rounded-full bg-indigo-400/15 blur-2xl"
+          aria-hidden="true"
+        />
+
+        {/* Brand header */}
+        <div className="relative z-10">
+          <Link to="/" className="inline-flex items-center gap-3 font-bold text-white group">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 backdrop-blur-md border border-white/20 shadow-md group-hover:scale-105 transition-transform duration-200">
+              <BriefcaseBusiness className="h-5 w-5 text-white" />
+            </div>
+            <div className="flex flex-col">
+              <span className="text-lg leading-tight tracking-tight">Placement Portal</span>
+              <span className="text-[11px] font-medium text-indigo-200">Campus Career Hub</span>
+            </div>
+          </Link>
+        </div>
+
+        {/* Middle Value Proposition */}
+        <div className="relative z-10 max-w-lg my-auto py-12">
+          <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold text-indigo-100 backdrop-blur-md mb-6 border border-white/20 shadow-xs">
+            <Sparkles className="h-3.5 w-3.5 text-indigo-300" />
+            Empowering Campus Placements
+          </div>
+          <h2 className="text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl">
+            Build your dream career with absolute clarity.
+          </h2>
+          <p className="mt-4 text-base leading-relaxed text-indigo-100/90 font-normal">
+            A unified workspace designed to help you discover tier-1 placement drives, practice tests, and track every application seamlessly.
+          </p>
+
+          <div className="mt-8 space-y-3.5">
             {[
-              [GraduationCap, 'Discover relevant placement drives'],
-              [CheckCircle2, 'Track every application in one place'],
-              [ShieldCheck, 'Practice tests and monitor progress'],
-            ].map(([Icon, text]) => (
-              <div key={text} className="flex items-center gap-3 text-sm">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10"><Icon className="h-4 w-4" /></span>
-                {text}
+              {
+                icon: GraduationCap,
+                title: 'Curated Drives',
+                desc: 'Instant eligibility matching against required CGPA and skills',
+              },
+              {
+                icon: CheckCircle2,
+                title: 'Real-Time Pipeline',
+                desc: 'Track every stage from Applied to Shortlisted & Selected',
+              },
+              {
+                icon: ShieldCheck,
+                title: 'Assessment Engine',
+                desc: 'Timed practice tests with in-depth question explanations',
+              },
+            ].map(({ icon: Icon, title, desc }) => (
+              <div
+                key={title}
+                className="flex items-start gap-3.5 rounded-2xl bg-white/10 p-3.5 backdrop-blur-md border border-white/15 shadow-xs transition hover:bg-white/15"
+              >
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white">
+                  <Icon className="h-4 w-4" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-white">{title}</p>
+                  <p className="text-xs text-indigo-200/90 mt-0.5">{desc}</p>
+                </div>
               </div>
             ))}
           </div>
         </div>
-        <p className="text-sm text-brand-100">Placement Platform</p>
+
+        {/* Bottom footer notice */}
+        <div className="relative z-10 flex items-center justify-between text-xs text-indigo-200/80 pt-6 border-t border-white/10">
+          <span>Trusted by students & recruitment teams</span>
+          <span>Version 2.0</span>
+        </div>
       </section>
-      <section className="flex items-center justify-center px-4 py-10 sm:px-6">
+
+      {/* Right Form Panel */}
+      <section className="flex items-center justify-center px-4 py-12 sm:px-6 lg:col-span-7 xl:col-span-6">
         <div className="w-full max-w-md">
+          {/* Mobile brand header */}
           <div className="mb-8 flex items-center gap-3 lg:hidden">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-white"><BriefcaseBusiness className="h-5 w-5" /></span>
-            <span className="font-semibold text-slate-900">Placement Platform</span>
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-brand-600 to-violet-600 text-white shadow-md">
+              <BriefcaseBusiness className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="font-bold text-slate-900 text-base">Placement Portal</p>
+              <p className="text-xs text-slate-500">Student & Admin Gateway</p>
+            </div>
           </div>
-          <Card className="p-6 sm:p-8">
-            <h1 className="text-2xl font-semibold text-slate-900">Sign in</h1>
-            <p className="mt-1 text-sm text-slate-500">Welcome back. Sign in to continue.</p>
-            <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-              <Field label="Email">
-                <Input id="email" type="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" />
+
+          <Card className="p-7 sm:p-9 shadow-xl shadow-slate-200/60 border border-slate-200/80 rounded-2xl bg-white">
+            <div className="mb-6">
+              <h1 className="text-2xl font-bold tracking-tight text-slate-900">Sign in to portal</h1>
+              <p className="mt-1 text-sm text-slate-500">
+                Enter your credentials to access your placement dashboard.
+              </p>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <Field label="Email address">
+                <div className="relative">
+                  <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <Input
+                    id="email"
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    placeholder="student@college.edu"
+                    className="pl-9"
+                  />
+                </div>
               </Field>
+
               <Field label="Password">
-                <Input id="password" type="password" required value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Enter your password" />
+                <div className="relative">
+                  <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <Input
+                    id="password"
+                    type="password"
+                    required
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    placeholder="Enter your password"
+                    className="pl-9"
+                  />
+                </div>
               </Field>
-              {error && <Alert tone="error" title="Sign in failed">{error}</Alert>}
-              <Button type="submit" loading={loading} className="w-full" size="lg">
-                {loading ? 'Signing in...' : 'Sign in'}
+
+              {error && (
+                <Alert tone="error" title="Sign in failed">
+                  {error}
+                </Alert>
+              )}
+
+              <Button
+                type="submit"
+                loading={loading}
+                className="w-full mt-2 font-semibold shadow-md shadow-brand-500/20"
+                size="lg"
+              >
+                {loading ? 'Authenticating...' : 'Sign in'}
+                {!loading && <ArrowRight className="h-4 w-4" />}
               </Button>
             </form>
-            <p className="mt-5 text-center text-sm text-slate-600">
-              No account? <Link to="/register" className="font-medium text-brand-700 hover:text-brand-600">Register</Link>
-            </p>
+
+            <div className="mt-6 border-t border-slate-100 pt-5 text-center">
+              <p className="text-sm text-slate-600">
+                New to the platform?{' '}
+                <Link
+                  to="/register"
+                  className="font-semibold text-brand-600 hover:text-brand-700 transition underline-offset-4 hover:underline"
+                >
+                  Create an account
+                </Link>
+              </p>
+            </div>
           </Card>
         </div>
       </section>

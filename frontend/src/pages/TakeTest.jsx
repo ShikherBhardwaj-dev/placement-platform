@@ -115,12 +115,22 @@ export default function TakeTest() {
 
   if (error && !test) {
     return (
-      <div className="mx-auto max-w-3xl p-6">
-        <p className="rounded-lg border border-red-200 bg-red-50 p-4 text-red-700">{error}</p>
+      <div className="mx-auto max-w-3xl p-6 page-enter">
+        <div className="rounded-2xl border border-red-200 bg-red-50/90 p-5 text-red-800 shadow-xs">
+          <p className="font-semibold">Unable to load test</p>
+          <p className="mt-1 text-sm text-red-700">{error}</p>
+        </div>
       </div>
     );
   }
-  if (!test) return <p className="p-6">Loading test...</p>;
+  if (!test) {
+    return (
+      <div className="mx-auto max-w-3xl p-8 text-center page-enter">
+        <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-brand-600 border-r-transparent" />
+        <p className="mt-3 text-sm font-medium text-slate-600">Preparing test questions...</p>
+      </div>
+    );
+  }
 
   const total = test.questions.length;
   const q = test.questions[current];
@@ -132,61 +142,105 @@ export default function TakeTest() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <header className="sticky top-16 z-20 -mx-4 border-y border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-xl sm:border sm:px-5">
+    <div className="mx-auto max-w-4xl space-y-6 page-enter">
+      {/* Sticky Header with Timer & Progress */}
+      <header className="sticky top-16 z-20 -mx-4 border-y border-slate-200/80 bg-white/90 px-4 py-3.5 backdrop-blur-md shadow-xs sm:mx-0 sm:rounded-2xl sm:border sm:px-6">
         <div className="flex items-center justify-between gap-4">
           <div className="min-w-0">
-            <h1 className="truncate text-lg font-semibold text-slate-900">{test.title}</h1>
-            <div className="mt-1 flex items-center gap-3">
-              <p className="text-sm text-slate-500">{answered} of {total} answered</p>
+            <h1 className="truncate text-base sm:text-lg font-bold text-slate-900 tracking-tight">
+              {test.title}
+            </h1>
+            <div className="mt-0.5 flex items-center gap-2">
+              <span className="text-xs text-slate-500 font-medium">
+                Answered <span className="font-bold text-slate-800 tabular-nums">{answered}</span> of{' '}
+                <span className="font-bold text-slate-800 tabular-nums">{total}</span>
+              </span>
+              <div className="hidden sm:block h-1.5 w-28 rounded-full bg-slate-100 overflow-hidden">
+                <div
+                  className="h-full bg-brand-600 rounded-full transition-all duration-300"
+                  style={{ width: `${(answered / (total || 1)) * 100}%` }}
+                />
+              </div>
             </div>
           </div>
+
+          {/* Timer Display */}
           <div
-            className={`shrink-0 rounded-lg px-3 py-2 font-mono text-lg font-semibold ${
-              low ? 'bg-red-100 text-red-700' : 'bg-slate-100 text-slate-800'
+            className={`shrink-0 flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 font-mono text-base font-bold shadow-2xs border ${
+              low
+                ? 'bg-rose-50 text-rose-700 border-rose-200 animate-pulse'
+                : 'bg-slate-100 text-slate-800 border-slate-200/80'
             }`}
           >
-            {fmt(secondsLeft)}
+            <span className="text-xs font-sans text-slate-600 font-medium uppercase tracking-wider mr-1">Time</span>
+            <span className="tabular-nums">{fmt(secondsLeft)}</span>
           </div>
         </div>
       </header>
 
       {error && (
-        <p className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-red-700">{error}</p>
+        <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 shadow-xs">
+          {error}
+        </div>
       )}
 
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-        <p className="mb-1 text-sm text-slate-500">
-          Question {current + 1} of {total} · {q.topic}
-        </p>
-        <h2 className="mb-4 text-lg font-medium">{q.title}</h2>
-        <div className="space-y-2">
-          {q.options.map((opt) => {
+      {/* Current Question Card */}
+      <div className="rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-xs">
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <span className="inline-flex items-center rounded-lg bg-brand-50 px-2.5 py-1 text-xs font-bold text-brand-700 border border-brand-200">
+            Question {current + 1} of {total}
+          </span>
+          {q.topic && (
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wide">
+              {q.topic}
+            </span>
+          )}
+        </div>
+
+        <h2 className="mb-6 text-lg sm:text-xl font-bold text-slate-900 leading-snug">
+          {q.title}
+        </h2>
+
+        {/* Options */}
+        <div className="space-y-3">
+          {q.options.map((opt, optIndex) => {
             const selected = answers[q._id] === opt;
+            const optionLetter = String.fromCharCode(65 + optIndex);
+
             return (
               <button
                 key={opt}
                 type="button"
                 disabled={submitting}
                 onClick={() => choose(q._id, opt)}
-                className={`w-full rounded-lg border px-4 py-3 text-left transition ${
+                className={`group flex items-center gap-3.5 w-full rounded-xl border p-4 text-left transition duration-150 cursor-pointer ${
                   selected
-                    ? 'border-brand-600 bg-brand-50 text-brand-900 ring-2 ring-brand-500/20'
-                    : 'border-slate-200 bg-white text-slate-700 hover:border-brand-300 hover:bg-slate-50'
+                    ? 'border-brand-600 bg-brand-50/70 text-brand-950 ring-2 ring-brand-500/25 shadow-xs font-medium'
+                    : 'border-slate-200 bg-white text-slate-700 hover:border-brand-300 hover:bg-slate-50/80'
                 }`}
               >
-                {opt}
+                <div
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold transition ${
+                    selected
+                      ? 'bg-brand-600 text-white shadow-2xs'
+                      : 'bg-slate-100 text-slate-600 group-hover:bg-slate-200'
+                  }`}
+                >
+                  {optionLetter}
+                </div>
+                <span className="flex-1 text-sm">{opt}</span>
               </button>
             );
           })}
         </div>
 
-        <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-5">
+        {/* Nav Controls */}
+        <div className="mt-8 flex items-center justify-between border-t border-slate-100 pt-5">
           <button
             type="button"
             disabled={current === 0}
             onClick={() => setCurrent((c) => c - 1)}
-            className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 transition shadow-2xs"
           >
             Previous
           </button>
@@ -194,39 +248,68 @@ export default function TakeTest() {
             type="button"
             disabled={current === total - 1}
             onClick={() => setCurrent((c) => c + 1)}
-            className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 transition shadow-2xs"
           >
             Next
           </button>
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-4">
-        <p className="mb-3 text-sm font-medium text-slate-700">Question palette</p>
+      {/* Question Palette */}
+      <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-xs">
+        <div className="flex items-center justify-between mb-3.5">
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            Question Palette
+          </p>
+          <div className="flex items-center gap-3 text-[11px] text-slate-500">
+            <span className="flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-brand-600" />
+              Answered
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-slate-200" />
+              Unanswered
+            </span>
+          </div>
+        </div>
+
         <div className="flex flex-wrap gap-2">
-        {test.questions.map((qq, i) => (
-          <button
-            key={qq._id}
-            type="button"
-            onClick={() => setCurrent(i)}
-            className={`h-9 w-9 rounded-lg text-sm font-medium ${
-              answers[qq._id] !== undefined ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-700'
-            } ${i === current ? 'ring-2 ring-brand-500 ring-offset-2' : ''}`}
-          >
-            {i + 1}
-          </button>
-        ))}
+          {test.questions.map((qq, i) => {
+            const isAnswered = answers[qq._id] !== undefined;
+            const isCurrent = i === current;
+
+            return (
+              <button
+                key={qq._id}
+                type="button"
+                onClick={() => setCurrent(i)}
+                className={`h-9 w-9 rounded-xl text-xs font-bold transition cursor-pointer ${
+                  isAnswered
+                    ? 'bg-brand-600 text-white shadow-2xs'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                } ${
+                  isCurrent ? 'ring-2 ring-brand-600 ring-offset-2' : ''
+                }`}
+              >
+                {i + 1}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      <div className="mt-6 text-right">
+      {/* Submit Action */}
+      <div className="flex items-center justify-between pt-2">
+        <p className="text-xs text-slate-500">
+          Ensure all questions are reviewed before submitting.
+        </p>
         <button
           type="button"
           disabled={submitting}
           onClick={confirmSubmit}
-          className="rounded-lg bg-brand-600 px-6 py-2.5 font-medium text-white shadow-sm hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-xl bg-gradient-to-r from-brand-600 to-indigo-600 px-7 py-3 text-sm font-bold text-white shadow-md shadow-brand-500/20 hover:from-brand-700 hover:to-indigo-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 transition cursor-pointer"
         >
-          {submitting ? 'Submitting...' : 'Submit test'}
+          {submitting ? 'Submitting Test...' : 'Finish & Submit Test'}
         </button>
       </div>
     </div>

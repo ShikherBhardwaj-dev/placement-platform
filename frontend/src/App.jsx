@@ -1,6 +1,19 @@
 import { Navigate, NavLink, Route, Routes, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
-import { BriefcaseBusiness, Building2, ClipboardCheck, ClipboardList, LayoutDashboard, LogOut, Menu } from 'lucide-react'
+import {
+  BriefcaseBusiness,
+  Building2,
+  ChevronRight,
+  ClipboardCheck,
+  ClipboardList,
+  GraduationCap,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Shield,
+  Sparkles,
+  X,
+} from 'lucide-react'
 import Navbar from './components/Navbar'
 import ProtectedRoute from './components/ProtectedRoute'
 import { useAuth } from './context/AuthContext'
@@ -26,9 +39,9 @@ import AdminCreateTest from './pages/AdminCreateTest'
 
 function DashboardLayout() {
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen flex flex-col">
       <Navbar />
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+      <main className="flex-1 mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <Routes>
           <Route index element={<StudentDashboard />} />
           <Route path="profile" element={<Profile />} />
@@ -50,10 +63,12 @@ function AdminLayout() {
   const { logout, user } = useAuth()
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
+
   const handleLogout = () => {
     logout()
     navigate('/login', { replace: true })
   }
+
   const sections = [
     {
       label: 'Overview',
@@ -73,25 +88,34 @@ function AdminLayout() {
       label: 'Assessments',
       items: [
         ['Questions', '/admin/questions', ClipboardList],
-        ['Tests', '/admin/tests', ClipboardCheck],
+        ['Tests', '/admin/tests', GraduationCap],
       ],
     },
   ]
-  const sidebar = (
-    <aside className="flex h-full w-64 flex-col border-r border-slate-800 bg-slate-900 text-slate-100">
-      <div className="flex h-16 items-center border-b border-slate-800 px-5">
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-white shadow-sm">
-          <BriefcaseBusiness className="h-5 w-5" />
+
+  const userInitial = user?.name?.trim()?.charAt(0)?.toUpperCase() || 'A'
+
+  const sidebarContent = (
+    <aside className="flex h-full w-64 flex-col bg-slate-950 text-slate-200 border-r border-slate-800/80 selection:bg-brand-500/20">
+      {/* Brand Header */}
+      <div className="flex h-16 items-center gap-3 border-b border-slate-800/80 px-5 bg-slate-950/70">
+        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-brand-600 to-violet-600 text-white shadow-md shadow-brand-600/30">
+          <Shield className="h-5 w-5" />
         </div>
-        <div className="ml-3">
-          <p className="font-semibold text-white">Placement Platform</p>
-          <p className="text-xs text-slate-400">Admin console</p>
+        <div className="flex flex-col">
+          <div className="flex items-center gap-1.5 leading-none">
+            <span className="font-bold tracking-tight text-white">Placement</span>
+            <span className="font-semibold text-brand-400">Portal</span>
+          </div>
+          <span className="text-[10px] text-slate-400 font-medium tracking-wider uppercase mt-0.5">Admin Console</span>
         </div>
       </div>
-      <nav className="flex-1 space-y-4 overflow-y-auto p-3">
+
+      {/* Nav Sections */}
+      <nav className="flex-1 space-y-6 overflow-y-auto p-4 custom-scrollbar">
         {sections.map((section) => (
           <div key={section.label}>
-            <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
               {section.label}
             </p>
             <div className="space-y-1">
@@ -102,23 +126,18 @@ function AdminLayout() {
                   end={to === '/admin'}
                   onClick={() => setOpen(false)}
                   className={({ isActive }) =>
-                    `relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
+                    `group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold transition-all duration-150 ${
                       isActive
-                        ? 'bg-brand-600 text-white shadow-sm'
-                        : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
+                        ? 'bg-brand-600 text-white shadow-lg shadow-brand-600/25'
+                        : 'text-slate-400 hover:bg-slate-900 hover:text-slate-100'
                     }`
                   }
                 >
                   {({ isActive }) => (
                     <>
-                      {isActive && (
-                        <span
-                          className="absolute -left-3 top-1.5 bottom-1.5 w-1 rounded-r-full bg-brand-400"
-                          aria-hidden="true"
-                        />
-                      )}
-                      <Icon className="h-5 w-5 shrink-0" />
-                      <span>{label}</span>
+                      <Icon className={`h-4 w-4 shrink-0 transition-transform duration-150 ${isActive ? 'text-white' : 'text-slate-400 group-hover:text-slate-200 group-hover:scale-105'}`} />
+                      <span className="flex-1 truncate">{label}</span>
+                      {isActive && <ChevronRight className="h-3.5 w-3.5 text-brand-200 opacity-80" />}
                     </>
                   )}
                 </NavLink>
@@ -127,43 +146,85 @@ function AdminLayout() {
           </div>
         ))}
       </nav>
-      <div className="mt-auto border-t border-slate-800 p-3">
-        <div className="mb-2 flex items-center gap-3 rounded-lg px-3 py-2">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-600 text-xs font-semibold text-white">
-            {user?.name?.trim()?.charAt(0)?.toUpperCase() || 'A'}
+
+      {/* Footer Profile & Logout */}
+      <div className="border-t border-slate-800/80 p-3 bg-slate-950/80">
+        <div className="mb-2 flex items-center gap-3 rounded-xl bg-slate-900/80 border border-slate-800/80 p-2.5">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-tr from-brand-600 to-violet-600 text-xs font-bold text-white shadow-xs">
+            {userInitial}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-slate-200">{user?.name || 'Administrator'}</p>
-            <p className="text-xs text-slate-400 capitalize">{user?.role || 'Admin'}</p>
+            <p className="truncate text-xs font-semibold text-slate-200">{user?.name || 'Administrator'}</p>
+            <div className="flex items-center gap-1 text-[10px] text-emerald-400 font-medium">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span>Admin Online</span>
+            </div>
           </div>
         </div>
         <button
           type="button"
           onClick={handleLogout}
-          className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-red-400 transition hover:bg-red-500/10 hover:text-red-300"
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-800/80 bg-slate-900/40 px-3 py-2 text-xs font-semibold text-rose-400 transition hover:bg-rose-950/30 hover:border-rose-900/50 hover:text-rose-300 cursor-pointer"
         >
-          <LogOut className="h-5 w-5" /> Logout
+          <LogOut className="h-3.5 w-3.5" />
+          <span>Sign out</span>
         </button>
       </div>
     </aside>
   )
+
   return (
     <div className="min-h-screen lg:flex">
-      <div className="hidden lg:block lg:fixed lg:inset-y-0 lg:left-0">{sidebar}</div>
+      {/* Desktop Sidebar */}
+      <div className="hidden lg:block lg:fixed lg:inset-y-0 lg:left-0 z-40">
+        {sidebarContent}
+      </div>
+
+      {/* Mobile Drawer */}
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <button type="button" className="absolute inset-0 bg-slate-900/40" onClick={() => setOpen(false)} aria-label="Close navigation" />
-          <div className="relative h-full w-64">{sidebar}</div>
+          <div
+            className="fixed inset-0 bg-slate-950/70 backdrop-blur-xs transition-opacity"
+            onClick={() => setOpen(false)}
+            aria-hidden="true"
+          />
+          <div className="relative flex h-full w-64 max-w-xs flex-col shadow-2xl animate-in slide-in-from-left duration-200">
+            <button
+              type="button"
+              className="absolute right-2 top-3 rounded-xl p-2 text-slate-400 hover:text-white"
+              onClick={() => setOpen(false)}
+              aria-label="Close navigation"
+            >
+              <X className="h-5 w-5" />
+            </button>
+            {sidebarContent}
+          </div>
         </div>
       )}
-      <div className="min-w-0 flex-1 lg:ml-64">
-        <header className="sticky top-0 z-30 flex h-16 items-center border-b border-slate-200 bg-white px-4 lg:hidden">
-          <button type="button" onClick={() => setOpen(true)} className="rounded-lg p-2 text-slate-600 hover:bg-slate-100" aria-label="Open navigation">
-            <Menu className="h-5 w-5" />
-          </button>
-          <span className="ml-2 font-semibold text-slate-900">Placement Platform</span>
+
+      {/* Main Content Area */}
+      <div className="min-w-0 flex-1 lg:ml-64 flex flex-col">
+        {/* Mobile Header */}
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200/80 bg-white/90 backdrop-blur-md px-4 sm:px-6 lg:hidden">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              className="rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-slate-100 transition"
+              aria-label="Open navigation"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+            <div className="flex items-center gap-2">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-tr from-brand-600 to-violet-600 text-white shadow-xs">
+                <Shield className="h-4 w-4" />
+              </div>
+              <span className="font-bold text-slate-900 text-sm">Admin Console</span>
+            </div>
+          </div>
         </header>
-        <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+
+        <main className="flex-1 mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
           <Routes>
             <Route index element={<AdminDashboard />} />
             <Route path="companies" element={<AdminCompanies />} />

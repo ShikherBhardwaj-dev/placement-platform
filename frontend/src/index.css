@@ -2,20 +2,103 @@
 @import "@fontsource-variable/inter";
 
 @theme {
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --color-brand-50: #eef2ff;
   --color-brand-100: #e0e7ff;
   --color-brand-200: #c7d2fe;
+  --color-brand-300: #a5b4fc;
+  --color-brand-400: #818cf8;
   --color-brand-500: #6366f1;
   --color-brand-600: #4f46e5;
   --color-brand-700: #4338ca;
+  --color-brand-800: #3730a3;
+  --color-brand-900: #312e81;
+  --color-brand-950: #1e1b4b;
 }
 
-body {
-  @apply text-slate-900 antialiased min-h-screen;
-  background-color: #f8fafc;
-  background-image:
-    radial-gradient(ellipse 80% 60% at 50% -15%, rgba(99, 102, 241, 0.12), transparent 70%),
-    radial-gradient(ellipse 50% 30% at 100% 0%, rgba(199, 210, 254, 0.18), transparent);
-  background-attachment: fixed;
+@layer base {
+  * {
+    border-color: rgba(226, 232, 240, 0.8);
+  }
+
+  body {
+    @apply text-slate-900 antialiased min-h-screen selection:bg-brand-500/20 selection:text-brand-900;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    background-color: #f8fafc;
+    background-image:
+      radial-gradient(ellipse 80% 60% at 50% -10%, rgba(99, 102, 241, 0.08), transparent 70%),
+      radial-gradient(ellipse 60% 40% at 95% 5%, rgba(124, 58, 237, 0.06), transparent 60%),
+      radial-gradient(ellipse 40% 30% at 5% 20%, rgba(203, 213, 225, 0.2), transparent 50%);
+    background-attachment: fixed;
+  }
+
+  /* Numeric values get tabular digits for clean SaaS table alignment */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Animations without external dependencies */
+@keyframes fadeInSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulseSubtle {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes shimmerEffect {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.page-enter {
+  animation: fadeInSlideUp 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Enhance existing ui.jsx Card components globally with rounded-2xl, subtle borders, and smooth shadows */
+div.rounded-xl.border.border-slate-200.bg-white.shadow-sm {
+  border-radius: 1rem;
+  border-color: rgba(226, 232, 240, 0.85);
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.03), 0 1px 2px -1px rgba(0, 0, 0, 0.03);
+  transition: all 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Modal styling refinement */
+div[role="dialog"] {
+  border-radius: 1.25rem;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.05);
+}
+
+/* Form input focus refinement */
+input, select, textarea {
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+/* Glassmorphism helpers */
+.glass-header {
+  background-color: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+}
+
+.glass-pill {
+  background-color: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }

@@ -1,38 +1,53 @@
 import { Link } from 'react-router-dom'
-import { BriefcaseBusiness, GraduationCap } from 'lucide-react'
+import { BriefcaseBusiness, CheckCircle2, ChevronRight, GraduationCap, XCircle } from 'lucide-react'
+
+export function PageContainer({ children, className = '' }) {
+  return (
+    <div className={`page-enter space-y-6 ${className}`}>
+      {children}
+    </div>
+  )
+}
 
 export function HeroBanner({
   name,
   title,
   subtitle = 'Track your placement drives, prepare for upcoming assessments, and manage applications.',
+  badge = 'Placement Season 2026',
   actions = [
     { label: 'Browse drives', to: '/student/drives', icon: BriefcaseBusiness, primary: true },
     { label: 'Practice tests', to: '/student/tests', icon: GraduationCap },
   ],
 }) {
-  const greeting = title || `Welcome, ${name || 'Student'}`
+  const greeting = title || `Welcome back, ${name || 'Student'}`
 
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-brand-600 via-indigo-600 to-violet-600 p-6 text-white shadow-sm sm:p-8">
-      {/* Decorative blurred circles (pure CSS) */}
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-700 via-indigo-600 to-violet-700 p-6 sm:p-8 text-white shadow-lg shadow-indigo-950/10 border border-indigo-500/20">
+      {/* Decorative background shapes */}
       <div
-        className="pointer-events-none absolute -right-12 -top-12 h-64 w-64 rounded-full bg-white/10 blur-2xl"
+        className="pointer-events-none absolute -right-16 -top-16 h-72 w-72 rounded-full bg-white/10 blur-3xl"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute bottom-[-40px] right-1/4 h-48 w-48 rounded-full bg-violet-400/20 blur-xl"
+        className="pointer-events-none absolute -bottom-16 right-1/4 h-56 w-56 rounded-full bg-violet-400/20 blur-2xl"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute left-1/3 top-[-20px] h-36 w-36 rounded-full bg-indigo-300/15 blur-lg"
+        className="pointer-events-none absolute left-1/2 top-0 h-40 w-40 rounded-full bg-indigo-300/10 blur-xl"
         aria-hidden="true"
       />
 
       <div className="relative z-10 max-w-2xl">
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+        {badge && (
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-indigo-100 backdrop-blur-md mb-4 border border-white/20">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            {badge}
+          </div>
+        )}
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
           {greeting}
         </h1>
-        <p className="mt-2 text-sm text-indigo-100 sm:text-base">
+        <p className="mt-2 text-sm sm:text-base text-indigo-100/90 leading-relaxed max-w-xl">
           {subtitle}
         </p>
 
@@ -42,14 +57,15 @@ export function HeroBanner({
               <Link
                 key={label}
                 to={to}
-                className={`inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition ${
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition duration-150 ${
                   primary
-                    ? 'bg-white text-brand-700 shadow-sm hover:bg-slate-50'
-                    : 'border border-white/20 bg-white/10 text-white backdrop-blur-xs hover:bg-white/20'
+                    ? 'bg-white text-indigo-700 shadow-sm hover:bg-slate-50 hover:shadow active:scale-[0.98]'
+                    : 'border border-white/25 bg-white/10 text-white backdrop-blur-md hover:bg-white/20 active:scale-[0.98]'
                 }`}
               >
                 {Icon && <Icon className="h-4 w-4" />}
                 {label}
+                <ChevronRight className="h-3.5 w-3.5 opacity-70" />
               </Link>
             ))}
           </div>
@@ -59,23 +75,23 @@ export function HeroBanner({
   )
 }
 
-export function StatCardLift({ children }) {
+export function StatCardLift({ children, className = '' }) {
   return (
-    <div className="rounded-xl transition hover:-translate-y-0.5 hover:shadow-md [&>div]:transition [&>div]:hover:shadow-md">
+    <div className={`transition duration-180 hover:-translate-y-1 hover:shadow-md [&>div]:transition [&>div]:duration-180 [&>div]:hover:shadow-md [&>div]:hover:border-slate-300 ${className}`}>
       {children}
     </div>
   )
 }
 
 const AVATAR_PALETTES = [
-  { bg: 'bg-indigo-100', text: 'text-indigo-700' },
-  { bg: 'bg-emerald-100', text: 'text-emerald-700' },
-  { bg: 'bg-amber-100', text: 'text-amber-700' },
-  { bg: 'bg-rose-100', text: 'text-rose-700' },
-  { bg: 'bg-sky-100', text: 'text-sky-700' },
-  { bg: 'bg-violet-100', text: 'text-violet-700' },
-  { bg: 'bg-teal-100', text: 'text-teal-700' },
-  { bg: 'bg-orange-100', text: 'text-orange-700' },
+  { bg: 'from-indigo-500 to-indigo-600', text: 'text-white' },
+  { bg: 'from-emerald-500 to-teal-600', text: 'text-white' },
+  { bg: 'from-amber-500 to-orange-600', text: 'text-white' },
+  { bg: 'from-rose-500 to-pink-600', text: 'text-white' },
+  { bg: 'from-blue-500 to-indigo-600', text: 'text-white' },
+  { bg: 'from-purple-500 to-indigo-600', text: 'text-white' },
+  { bg: 'from-teal-500 to-emerald-600', text: 'text-white' },
+  { bg: 'from-violet-500 to-purple-600', text: 'text-white' },
 ]
 
 function hashString(str = '') {
@@ -100,7 +116,7 @@ export function CompanyAvatar({ name, className = 'h-11 w-11' }) {
 
   return (
     <div
-      className={`flex shrink-0 items-center justify-center rounded-xl font-semibold select-none ${palette.bg} ${palette.text} ${className}`}
+      className={`flex shrink-0 items-center justify-center rounded-xl font-bold tracking-tight select-none bg-gradient-to-br shadow-xs ${palette.bg} ${palette.text} ${className}`}
       aria-hidden="true"
     >
       {initials}
@@ -118,13 +134,13 @@ export function SkillTags({ skills = [], max = 4 }) {
       {visible.map((skill) => (
         <span
           key={skill}
-          className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700"
+          className="inline-flex items-center rounded-lg bg-slate-100/90 px-2 py-0.5 text-xs font-medium text-slate-700 border border-slate-200/60"
         >
           {skill}
         </span>
       ))}
       {remaining > 0 && (
-        <span className="inline-flex items-center rounded-full bg-slate-100 px-1.5 py-0.5 text-xs font-medium text-slate-500">
+        <span className="inline-flex items-center rounded-lg bg-slate-50 px-1.5 py-0.5 text-xs font-medium text-slate-500 border border-slate-200/50">
           +{remaining}
         </span>
       )}
@@ -132,27 +148,51 @@ export function SkillTags({ skills = [], max = 4 }) {
   )
 }
 
-export function MatchChip({ status, eligible }) {
+export function MatchChip({ status, eligible, title }) {
   if (status === 'Applied') {
     return (
-      <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-700 border border-blue-200">
+      <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700 border border-blue-200">
+        <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
         Applied
       </span>
     )
   }
   if (eligible === true) {
     return (
-      <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 border border-emerald-200">
+      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 border border-emerald-200">
+        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
         Eligible
       </span>
     )
   }
   if (eligible === false) {
     return (
-      <span className="inline-flex items-center rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-medium text-rose-700 border border-rose-200">
+      <span
+        title={title}
+        className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700 border border-rose-200"
+      >
+        <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
         Not eligible
       </span>
     )
   }
   return null
+}
+
+export function EligibilityCheckItem({ valid, label, value }) {
+  return (
+    <li className="flex items-center justify-between py-2 text-sm">
+      <div className="flex items-center gap-2.5">
+        {valid === true ? (
+          <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+        ) : valid === false ? (
+          <XCircle className="h-4 w-4 text-rose-500 shrink-0" />
+        ) : (
+          <span className="h-2 w-2 rounded-full bg-slate-300 ml-1 shrink-0" />
+        )}
+        <span className="text-slate-600">{label}</span>
+      </div>
+      <span className="font-medium text-slate-900">{value}</span>
+    </li>
+  )
 }
