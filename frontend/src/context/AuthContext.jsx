@@ -27,7 +27,15 @@ export function AuthProvider({ children }) {
     return data.data.user;
   };
 
-  const logout = () => {
+    const logout = () => {
+    const token = localStorage.getItem('token');
+    if (token) {
+      // Revoke server-side (Redis blacklist). Fire-and-forget: logout must
+      // still work locally even if this call fails.
+      api
+        .post('/auth/logout', null, { headers: { Authorization: `Bearer ${token}` } })
+        .catch(() => {});
+    }
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     setUser(null);
