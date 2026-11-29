@@ -34,8 +34,10 @@ services:
     env_file: ./services/user-service/.env
     environment:
       MONGO_URI: mongodb://mongo:27017/user_db
+      REDIS_URL: redis://redis:6379
     depends_on:
       mongo: { condition: service_healthy }
+      redis: { condition: service_healthy }
     restart: unless-stopped
 
   placement-service:

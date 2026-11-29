@@ -2,6 +2,7 @@
 
 All paths are shown as called through the gateway. 🔒 = needs a token. Role in brackets if restricted.
 Request/response bodies are JSON and use the standard `{ success, data | message }` format.
+Protected endpoints return `401 { success: false, message: "Token has been revoked" }` when the supplied token has been logged out.
 
 ## auth-service (4001) ✅
 | Method | Path | Body | Returns |
@@ -9,7 +10,7 @@ Request/response bodies are JSON and use the standard `{ success, data | message
 | POST | /api/auth/register | name, email, password (6+) | data: { token, user } (role is always student) |
 | POST | /api/auth/login | email, password | data: { token, user }; 429 after 5 failed attempts per IP and email in 15 minutes, with `Retry-After` and `{ success: false, message: "Too many login attempts. Try again in N minutes." }` |
 | GET 🔒 | /api/auth/me | – | data: { id, name, email, role } |
-| POST 🔒 | /api/auth/logout | – | blacklists token (Redis, later) |
+| POST 🔒 | /api/auth/logout | – | `data: { message: "Logged out" }`; blacklists this token until it expires |
 
 ## user-service (4002)
 Profile document: `{ userId, name, branch, cgpa, backlogs, skills[], graduationYear, phone, resumeUrl }`

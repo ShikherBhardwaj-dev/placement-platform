@@ -26,8 +26,9 @@ Nginx API gateway, Redis for cache/rate-limit/token blacklist, all run via Docke
 
 ## Auth
 - Header: `Authorization: Bearer <jwt>`
-- JWT payload: `{ id, role }`, expires in 1 day
-- Every service has `middleware/auth.middleware.js` exporting `verifyToken` and `requireRole(...roles)` (copy from auth-service).
+- JWT payload: `{ id, role, jti, exp }`, expires in 1 day; each token has a unique `jti`.
+- `POST /api/auth/logout` blacklists the authenticated token's `jti` in Redis until its `exp`.
+- Every service's `verifyToken` middleware checks `blacklist:<jti>` in Redis and rejects revoked tokens with 401. If Redis is unavailable, the check fails open and logs the error.
 
 ## Service-to-service calls
 - placement-service → user-service: when a student applies, forward the student's own
@@ -69,12 +70,12 @@ Each service exposes `GET /health`.
 
 ## Env vars (each service's .env)
 PORT, MONGO_URI (own database), JWT_SECRET (same everywhere), INTERNAL_API_KEY (same everywhere),
-USER_SERVICE_URL (placement-service only), REDIS_URL (auth, placement, prep services).
+USER_SERVICE_URL (placement-service only), REDIS_URL (auth, user, placement, prep services).
 
 ## Redis usage
 - Rate-limit login attempts per IP and email (auth-service; 5 failed attempts per 15 minutes)
 - Cache drive and company listings (placement-service)
-- Blacklist JWTs on logout (auth-service)
+- Blacklist JWTs on logout until their expiration (all services check the blacklist)
 - Temporary in-progress test state (prep-service)
 
 ## Build status
