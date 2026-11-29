@@ -80,11 +80,15 @@ export default function StudentTests() {
       <PageHeader title="Tests" description="Practice and improve your placement readiness." />
         {error && <Alert tone="error" title="Could not load tests">{error}</Alert>}
         {tests.length === 0 ? (
-          <EmptyState title="No tests available" description="There are no practice tests right now." />
+          <EmptyState
+            icon={ListChecks}
+            title="No tests available"
+            description="There are no practice tests available right now. Please check back later."
+          />
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
             {tests.map((test) => (
-              <Card key={test._id} className="p-5">
+              <Card key={test._id} className="p-5 transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
                 <h2 className="text-lg font-semibold text-slate-900">{test.title}</h2>
                 {test.description && <p className="mt-2 text-sm text-slate-600">{test.description}</p>}
                 <div className="mt-4 flex flex-wrap gap-2">
@@ -120,7 +124,7 @@ export default function StudentTests() {
                                 ? Math.round((attempt.score / attempt.total) * 1000) / 10
                                 : 0
                               return (
-                                <li key={attempt._id} className="flex items-center justify-between gap-3 rounded-lg bg-slate-50 px-3 py-3 text-sm text-slate-700">
+                                <li key={attempt._id} className="flex items-center justify-between gap-3 rounded-lg bg-slate-50 px-3 py-3 text-sm text-slate-700 transition hover:bg-slate-100/70">
                                   <span><span className="font-medium">{attempt.score}/{attempt.total}</span><span className="ml-3 text-slate-500">{formatDate(attempt.submittedAt)}</span></span>
                                   <Badge tone={percentage >= 70 ? 'green' : percentage >= 40 ? 'amber' : 'red'}>{percentage}%</Badge>
                                 </li>

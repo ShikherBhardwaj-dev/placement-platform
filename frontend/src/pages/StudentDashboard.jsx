@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, BriefcaseBusiness, ClipboardList, Clock3, Gauge, GraduationCap, User } from 'lucide-react'
 import api from '../api'
-import { Alert, Badge, Card, EmptyState, PageHeader, Skeleton, StatCard } from '../components/ui'
+import { Alert, Badge, Card, EmptyState, Skeleton, StatCard } from '../components/ui'
+import { HeroBanner, StatCardLift } from '../components/extras'
 import { useAuth } from '../context/AuthContext'
 
 export default function StudentDashboard() {
@@ -99,18 +100,20 @@ export default function StudentDashboard() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title={`Welcome, ${user?.name || 'Student'}`}
-        description="Here's an overview of your placement journey."
+      <HeroBanner
+        name={user?.name}
+        subtitle="Track your placement drives, prepare for upcoming assessments, and manage applications."
       />
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-6 sm:grid-cols-3">
         {applicationsLoading ? (
           <Card className="p-5"><Skeleton className="h-16 w-full" /></Card>
         ) : applicationsError ? (
           <Alert tone="error" className="h-full" title="Applications unavailable">{applicationsError}</Alert>
         ) : (
-          <StatCard icon={ClipboardList} label="Applications" value={applications.length} tone="brand" />
+          <StatCardLift>
+            <StatCard icon={ClipboardList} label="Applications" value={applications.length} tone="brand" />
+          </StatCardLift>
         )}
 
         {progressLoading ? (
@@ -125,8 +128,12 @@ export default function StudentDashboard() {
           </>
         ) : (
           <>
-            <StatCard icon={GraduationCap} label="Tests taken" value={progress?.testsTaken ?? 0} tone="green" />
-            <StatCard icon={Gauge} label="Average score" value={`${progress?.averagePercent ?? 0}%`} tone="blue" />
+            <StatCardLift>
+              <StatCard icon={GraduationCap} label="Tests taken" value={progress?.testsTaken ?? 0} tone="green" />
+            </StatCardLift>
+            <StatCardLift>
+              <StatCard icon={Gauge} label="Average score" value={`${progress?.averagePercent ?? 0}%`} tone="blue" />
+            </StatCardLift>
           </>
         )}
       </div>

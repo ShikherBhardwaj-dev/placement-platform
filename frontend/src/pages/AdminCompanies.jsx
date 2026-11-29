@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Pencil, Plus, Search, Trash2 } from 'lucide-react'
+import { Building2, Pencil, Plus, Search, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import api from '../api'
 import { Alert, Button, Card, EmptyState, Field, Input, Modal, PageHeader, Skeleton, Textarea } from '../components/ui'
@@ -132,8 +132,12 @@ export default function AdminCompanies() {
           <div className="space-y-1 p-2">{[1,2,3,4,5].map((item) => <Skeleton key={item} className="h-12 w-full" />)}</div>
         </Card>
       ) : data.items.length === 0 ? (
-        <EmptyState title="No companies found" description="No companies match your search."
-          action={<Button onClick={openCreate}><Plus className="h-4 w-4" />Add company</Button>} />
+        <EmptyState
+          icon={Building2}
+          title="No companies found"
+          description="No companies match your search. Add a company to begin creating placement drives."
+          action={<Button onClick={openCreate}><Plus className="h-4 w-4" />Add company</Button>}
+        />
       ) : (
         <>
           <Card className="overflow-x-auto">
@@ -143,14 +147,14 @@ export default function AdminCompanies() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {data.items.map((company) => (
-                  <tr key={company._id} className="hover:bg-slate-50">
+                  <tr key={company._id} className="transition hover:bg-slate-50">
                     <td className="px-4 py-3 font-medium text-slate-900">{company.name || '-'}</td>
                     <td className="px-4 py-3 text-slate-700">{company.industry || '-'}</td>
                     <td className="px-4 py-3 text-slate-700">{company.website || '-'}</td>
                     <td className="px-4 py-3">
                       <div className="flex justify-end gap-1">
-                        <button type="button" onClick={() => openEdit(company)} aria-label={`Edit ${company.name}`} title="Edit" className="rounded-lg p-2 text-brand-600 hover:bg-brand-50"><Pencil className="h-4 w-4" /></button>
-                        <button type="button" onClick={() => { setDeleteError(''); setDeleteTarget(company) }} aria-label={`Delete ${company.name}`} title="Delete" className="rounded-lg p-2 text-red-600 hover:bg-red-50"><Trash2 className="h-4 w-4" /></button>
+                        <button type="button" onClick={() => openEdit(company)} aria-label={`Edit ${company.name}`} title="Edit" className="rounded-lg p-2 text-brand-600 transition hover:bg-brand-50"><Pencil className="h-4 w-4" /></button>
+                        <button type="button" onClick={() => { setDeleteError(''); setDeleteTarget(company) }} aria-label={`Delete ${company.name}`} title="Delete" className="rounded-lg p-2 text-red-600 transition hover:bg-red-50"><Trash2 className="h-4 w-4" /></button>
                       </div>
                     </td>
                   </tr>

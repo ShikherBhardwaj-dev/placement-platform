@@ -26,7 +26,7 @@ import AdminCreateTest from './pages/AdminCreateTest'
 
 function DashboardLayout() {
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen">
       <Navbar />
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         <Routes>
@@ -54,44 +54,101 @@ function AdminLayout() {
     logout()
     navigate('/login', { replace: true })
   }
-  const links = [
-    ['Dashboard', '/admin', LayoutDashboard],
-    ['Companies', '/admin/companies', Building2],
-    ['Drives', '/admin/drives', BriefcaseBusiness],
-    ['Applications', '/admin/applications', ClipboardCheck],
-    ['Questions', '/admin/questions', ClipboardList],
-    ['Tests', '/admin/tests', ClipboardCheck],
+  const sections = [
+    {
+      label: 'Overview',
+      items: [
+        ['Dashboard', '/admin', LayoutDashboard],
+      ],
+    },
+    {
+      label: 'Recruitment',
+      items: [
+        ['Companies', '/admin/companies', Building2],
+        ['Drives', '/admin/drives', BriefcaseBusiness],
+        ['Applications', '/admin/applications', ClipboardCheck],
+      ],
+    },
+    {
+      label: 'Assessments',
+      items: [
+        ['Questions', '/admin/questions', ClipboardList],
+        ['Tests', '/admin/tests', ClipboardCheck],
+      ],
+    },
   ]
   const sidebar = (
-    <aside className="flex h-full w-64 flex-col border-r border-slate-200 bg-white">
-      <div className="flex h-16 items-center border-b border-slate-200 px-5">
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-white">
+    <aside className="flex h-full w-64 flex-col border-r border-slate-800 bg-slate-900 text-slate-100">
+      <div className="flex h-16 items-center border-b border-slate-800 px-5">
+        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-white shadow-sm">
           <BriefcaseBusiness className="h-5 w-5" />
         </div>
         <div className="ml-3">
-          <p className="font-semibold text-slate-900">Placement Platform</p>
-          <p className="text-xs text-slate-500">Admin console</p>
+          <p className="font-semibold text-white">Placement Platform</p>
+          <p className="text-xs text-slate-400">Admin console</p>
         </div>
       </div>
-      <nav className="flex-1 space-y-1 p-3">
-        {links.map(([label, to, Icon]) => (
-          <NavLink key={to} to={to} end={to === '/admin'} onClick={() => setOpen(false)}
-            className={({ isActive }) => `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium ${isActive ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'}`}>
-            <Icon className="h-5 w-5" /> {label}
-          </NavLink>
+      <nav className="flex-1 space-y-4 overflow-y-auto p-3">
+        {sections.map((section) => (
+          <div key={section.label}>
+            <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              {section.label}
+            </p>
+            <div className="space-y-1">
+              {section.items.map(([label, to, Icon]) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  end={to === '/admin'}
+                  onClick={() => setOpen(false)}
+                  className={({ isActive }) =>
+                    `relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
+                      isActive
+                        ? 'bg-brand-600 text-white shadow-sm'
+                        : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
+                    }`
+                  }
+                >
+                  {({ isActive }) => (
+                    <>
+                      {isActive && (
+                        <span
+                          className="absolute -left-3 top-1.5 bottom-1.5 w-1 rounded-r-full bg-brand-400"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <Icon className="h-5 w-5 shrink-0" />
+                      <span>{label}</span>
+                    </>
+                  )}
+                </NavLink>
+              ))}
+            </div>
+          </div>
         ))}
       </nav>
-      <div className="border-t border-slate-200 p-3">
-        <div className="mb-2 px-3 text-xs text-slate-500">{user?.name}</div>
-        <button type="button" onClick={handleLogout}
-          className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50">
+      <div className="mt-auto border-t border-slate-800 p-3">
+        <div className="mb-2 flex items-center gap-3 rounded-lg px-3 py-2">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-600 text-xs font-semibold text-white">
+            {user?.name?.trim()?.charAt(0)?.toUpperCase() || 'A'}
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium text-slate-200">{user?.name || 'Administrator'}</p>
+            <p className="text-xs text-slate-400 capitalize">{user?.role || 'Admin'}</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-red-400 transition hover:bg-red-500/10 hover:text-red-300"
+        >
           <LogOut className="h-5 w-5" /> Logout
         </button>
       </div>
     </aside>
   )
   return (
-    <div className="min-h-screen bg-slate-50 lg:flex">
+    <div className="min-h-screen lg:flex">
       <div className="hidden lg:block lg:fixed lg:inset-y-0 lg:left-0">{sidebar}</div>
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden">

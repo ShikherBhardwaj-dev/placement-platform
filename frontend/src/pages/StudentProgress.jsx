@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { BarChart3, GraduationCap, Gauge } from 'lucide-react'
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import api from '../api'
-import { Alert, Badge, Card, EmptyState, PageHeader, Skeleton, StatCard } from '../components/ui'
+import { Alert, Badge, Button, Card, EmptyState, PageHeader, Skeleton, StatCard } from '../components/ui'
 
 export default function StudentProgress() {
   const [progress, setProgress] = useState(null)
@@ -44,14 +44,29 @@ export default function StudentProgress() {
       {error && <Alert tone="error" title="Could not load progress">{error}</Alert>}
 
       {progress?.testsTaken === 0 ? (
-        <EmptyState title="No test progress" description="You have not taken any tests yet."
-          action={<Link to="/student/tests" className="inline-flex h-10 items-center rounded-lg bg-brand-600 px-4 text-sm font-medium text-white hover:bg-brand-700">Browse tests</Link>} />
+        <EmptyState
+          icon={BarChart3}
+          title="No test progress yet"
+          description="Take your first test to see progress here, including accuracy by topic and focus areas."
+          action={
+            <Link to="/student/tests">
+              <Button>
+                <GraduationCap className="h-4 w-4" />
+                Browse tests
+              </Button>
+            </Link>
+          }
+        />
       ) : (
         progress && (
           <>
             <div className="grid gap-4 sm:grid-cols-2">
-              <StatCard icon={GraduationCap} label="Tests taken" value={progress.testsTaken} tone="brand" />
-              <StatCard icon={Gauge} label="Average percent" value={`${progress.averagePercent}%`} tone="green" />
+              <div className="rounded-xl transition duration-200 hover:-translate-y-0.5 hover:shadow-md [&>div]:transition [&>div]:hover:shadow-md">
+                <StatCard icon={GraduationCap} label="Tests taken" value={progress.testsTaken} tone="brand" />
+              </div>
+              <div className="rounded-xl transition duration-200 hover:-translate-y-0.5 hover:shadow-md [&>div]:transition [&>div]:hover:shadow-md">
+                <StatCard icon={Gauge} label="Average percent" value={`${progress.averagePercent}%`} tone="green" />
+              </div>
             </div>
 
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(260px,.5fr)]">
@@ -61,7 +76,18 @@ export default function StudentProgress() {
                   <BarChart3 className="h-5 w-5 text-slate-400" />
                 </div>
                 {topics.length === 0 ? (
-                  <p className="mt-5 text-sm text-slate-500">No topic progress available.</p>
+                  <div className="mt-5 flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-200 p-8 text-center">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                      <BarChart3 className="h-6 w-6" />
+                    </div>
+                    <p className="mt-3 text-sm font-medium text-slate-900">Take your first test to see progress here</p>
+                    <p className="mt-1 text-xs text-slate-500">Your topic accuracy breakdown will appear here once you complete a practice test.</p>
+                    <Link to="/student/tests" className="mt-4">
+                      <Button variant="secondary" size="sm">
+                        Browse practice tests
+                      </Button>
+                    </Link>
+                  </div>
                 ) : (
                   <div className="mt-5 h-72">
                     <ResponsiveContainer width="100%" height="100%">
@@ -84,7 +110,10 @@ export default function StudentProgress() {
               <Card className="p-5">
                 <h2 className="font-semibold text-slate-900">Focus areas</h2>
                 {topics.length === 0 ? (
-                  <p className="mt-3 text-sm text-slate-500">No weak topics yet.</p>
+                  <div className="mt-4 flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-200 p-6 text-center">
+                    <p className="text-xs font-medium text-slate-600">No weak topics yet</p>
+                    <p className="mt-0.5 text-xs text-slate-400">Topics needing review will appear after tests.</p>
+                  </div>
                 ) : (
                   <ul className="mt-3 divide-y divide-slate-100">
                     {[...topics].sort((a, b) => a.accuracy - b.accuracy).slice(0, 5).map((topic) => (

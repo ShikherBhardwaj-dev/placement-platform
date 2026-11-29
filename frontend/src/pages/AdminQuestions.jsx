@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { HelpCircle, Pencil, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import api from '../api'
 import { Alert, Badge, Button, Card, EmptyState, Field, Input, Modal, PageHeader, Select, Skeleton, Textarea } from '../components/ui'
@@ -141,10 +141,15 @@ export default function AdminQuestions() {
       </form>
       {error && <Alert tone="error" title="Could not load questions">{error}</Alert>}
       {loading ? <Card className="overflow-hidden"><div className="bg-slate-50 px-4 py-3"><Skeleton className="h-4 w-full" /></div><div className="space-y-1 p-2">{[1,2,3,4,5].map((item) => <Skeleton key={item} className="h-12 w-full" />)}</div></Card> : data.items.length === 0 ? (
-        <EmptyState title="No questions found" description="No questions match the current filters." action={<Button onClick={openCreate}><Plus className="h-4 w-4" />Add question</Button>} />
+        <EmptyState
+          icon={HelpCircle}
+          title="No questions found"
+          description="No questions match the current filters. Add a question to grow the bank."
+          action={<Button onClick={openCreate}><Plus className="h-4 w-4" />Add question</Button>}
+        />
       ) : (
         <>
-          <Card className="overflow-x-auto"><table className="w-full text-left text-sm"><thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">Title</th><th className="px-4 py-3">Type</th><th className="px-4 py-3">Difficulty</th><th className="px-4 py-3">Topic</th><th className="px-4 py-3 text-right">Actions</th></tr></thead><tbody className="divide-y divide-slate-100">{data.items.map((question) => <tr key={question._id} className="hover:bg-slate-50"><td className="px-4 py-3 font-medium text-slate-900">{question.title}</td><td className="px-4 py-3"><Badge tone="brand">{question.type}</Badge></td><td className="px-4 py-3"><Badge tone={question.difficulty === 'easy' ? 'green' : question.difficulty === 'hard' ? 'red' : 'amber'}>{question.difficulty}</Badge></td><td className="px-4 py-3 text-slate-700">{question.topic}</td><td className="px-4 py-3"><div className="flex justify-end gap-1"><button type="button" onClick={() => openEdit(question)} aria-label={`Edit ${question.title}`} title="Edit" className="rounded-lg p-2 text-brand-600 hover:bg-brand-50"><Pencil className="h-4 w-4" /></button><button type="button" onClick={() => { setDeleteError(''); setDeleteTarget(question) }} aria-label={`Delete ${question.title}`} title="Delete" className="rounded-lg p-2 text-red-600 hover:bg-red-50"><Trash2 className="h-4 w-4" /></button></div></td></tr>)}</tbody></table></Card>
+          <Card className="overflow-x-auto"><table className="w-full text-left text-sm"><thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">Title</th><th className="px-4 py-3">Type</th><th className="px-4 py-3">Difficulty</th><th className="px-4 py-3">Topic</th><th className="px-4 py-3 text-right">Actions</th></tr></thead><tbody className="divide-y divide-slate-100">{data.items.map((question) => <tr key={question._id} className="transition hover:bg-slate-50"><td className="px-4 py-3 font-medium text-slate-900">{question.title}</td><td className="px-4 py-3"><Badge tone="brand">{question.type}</Badge></td><td className="px-4 py-3"><Badge tone={question.difficulty === 'easy' ? 'green' : question.difficulty === 'hard' ? 'red' : 'amber'}>{question.difficulty}</Badge></td><td className="px-4 py-3 text-slate-700">{question.topic}</td><td className="px-4 py-3"><div className="flex justify-end gap-1"><button type="button" onClick={() => openEdit(question)} aria-label={`Edit ${question.title}`} title="Edit" className="rounded-lg p-2 text-brand-600 transition hover:bg-brand-50"><Pencil className="h-4 w-4" /></button><button type="button" onClick={() => { setDeleteError(''); setDeleteTarget(question) }} aria-label={`Delete ${question.title}`} title="Delete" className="rounded-lg p-2 text-red-600 transition hover:bg-red-50"><Trash2 className="h-4 w-4" /></button></div></td></tr>)}</tbody></table></Card>
           {data.total > 0 && <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-4 py-3"><Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>Previous</Button><span className="text-sm text-slate-600">Page {page} of {totalPages}</span><Button variant="secondary" size="sm" disabled={page >= totalPages} onClick={() => setPage((value) => value + 1)}>Next</Button></div>}
         </>
       )}

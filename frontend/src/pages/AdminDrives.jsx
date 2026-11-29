@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Pencil, Plus, Search, Trash2 } from 'lucide-react'
+import { BriefcaseBusiness, Pencil, Plus, Search, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import api from '../api'
 import { Alert, Badge, Button, Card, EmptyState, Field, Input, Modal, PageHeader, Select, Skeleton, Textarea } from '../components/ui'
@@ -176,7 +176,12 @@ export default function AdminDrives() {
       {loading ? (
         <Card className="overflow-hidden"><div className="bg-slate-50 px-4 py-3"><Skeleton className="h-4 w-full" /></div><div className="space-y-1 p-2">{[1,2,3,4,5].map((item) => <Skeleton key={item} className="h-12 w-full" />)}</div></Card>
       ) : data.items.length === 0 ? (
-        <EmptyState title="No drives found" description="No drives match the current filters." action={<Button onClick={openCreate}><Plus className="h-4 w-4" />Add drive</Button>} />
+        <EmptyState
+          icon={BriefcaseBusiness}
+          title="No drives found"
+          description="No drives match the current filters. Create a drive to get started."
+          action={<Button onClick={openCreate}><Plus className="h-4 w-4" />Add drive</Button>}
+        />
       ) : (
         <>
           <Card className="overflow-x-auto">
@@ -184,10 +189,10 @@ export default function AdminDrives() {
               <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">Title</th><th className="px-4 py-3">Company</th><th className="px-4 py-3">Package</th><th className="px-4 py-3">Deadline</th><th className="px-4 py-3">Status</th><th className="px-4 py-3 text-right">Actions</th></tr></thead>
               <tbody className="divide-y divide-slate-100">
                 {data.items.map((drive) => (
-                  <tr key={drive._id} className="hover:bg-slate-50">
+                  <tr key={drive._id} className="transition hover:bg-slate-50">
                     <td className="px-4 py-3 font-medium text-slate-900">{drive.title || '-'}</td><td className="px-4 py-3 text-slate-700">{drive.companyId?.name || '-'}</td><td className="px-4 py-3 text-slate-700">{drive.package || '-'}</td><td className="px-4 py-3 text-slate-700">{formatDate(drive.applicationDeadline)}</td>
                     <td className="px-4 py-3"><Badge tone={drive.status === 'open' ? 'green' : 'slate'}>{drive.status || '-'}</Badge></td>
-                    <td className="px-4 py-3"><div className="flex justify-end gap-1"><button type="button" onClick={() => openEdit(drive)} aria-label={`Edit ${drive.title}`} title="Edit" className="rounded-lg p-2 text-brand-600 hover:bg-brand-50"><Pencil className="h-4 w-4" /></button><button type="button" onClick={() => { setDeleteError(''); setDeleteTarget(drive) }} aria-label={`Delete ${drive.title}`} title="Delete" className="rounded-lg p-2 text-red-600 hover:bg-red-50"><Trash2 className="h-4 w-4" /></button></div></td>
+                    <td className="px-4 py-3"><div className="flex justify-end gap-1"><button type="button" onClick={() => openEdit(drive)} aria-label={`Edit ${drive.title}`} title="Edit" className="rounded-lg p-2 text-brand-600 transition hover:bg-brand-50"><Pencil className="h-4 w-4" /></button><button type="button" onClick={() => { setDeleteError(''); setDeleteTarget(drive) }} aria-label={`Delete ${drive.title}`} title="Delete" className="rounded-lg p-2 text-red-600 transition hover:bg-red-50"><Trash2 className="h-4 w-4" /></button></div></td>
                   </tr>
                 ))}
               </tbody>

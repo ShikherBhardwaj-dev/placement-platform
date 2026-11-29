@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { ClipboardList } from 'lucide-react'
 import api from '../api'
 import { Alert, Badge, Button, Card, EmptyState, PageHeader, Select, Skeleton, StatusBadge } from '../components/ui'
 
@@ -100,7 +101,11 @@ export default function AdminApplications() {
       {loading ? (
         <Card className="overflow-hidden"><div className="bg-slate-50 px-4 py-3"><Skeleton className="h-4 w-full" /></div><div className="space-y-1 p-2">{[1,2,3,4,5].map((item) => <Skeleton key={item} className="h-16 w-full" />)}</div></Card>
       ) : data.items.length === 0 ? (
-        <EmptyState title="No applications found" description="No applications match the current filters." />
+        <EmptyState
+          icon={ClipboardList}
+          title="No applications found"
+          description="No student applications match the current filters."
+        />
       ) : (
         <>
           <Card className="overflow-x-auto">
@@ -108,14 +113,14 @@ export default function AdminApplications() {
               <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">Applicant</th><th className="px-4 py-3">Branch</th><th className="px-4 py-3">CGPA</th><th className="px-4 py-3">Skills</th><th className="px-4 py-3">Drive</th><th className="px-4 py-3">Applied</th><th className="px-4 py-3">Status</th></tr></thead>
               <tbody className="divide-y divide-slate-100">
                 {data.items.map((application) => (
-                  <tr key={application._id} className="hover:bg-slate-50">
+                  <tr key={application._id} className="transition hover:bg-slate-50">
                     <td className="px-4 py-3"><div className="flex items-center gap-2"><StatusBadge status={application.status || 'Applied'} /><span className="font-medium text-slate-900">{application.applicant?.name || 'Unknown applicant'}</span></div></td>
                     <td className="px-4 py-3 text-slate-700">{application.applicant?.branch || '-'}</td>
                     <td className="px-4 py-3 text-slate-700">{application.applicant?.cgpa ?? '-'}</td>
                     <td className="max-w-xs px-4 py-3">{Array.isArray(application.applicant?.skills) && application.applicant.skills.length > 0 ? <div className="flex flex-wrap gap-1">{application.applicant.skills.map((skill) => <Badge key={skill} tone="slate">{skill}</Badge>)}</div> : '-'}</td>
                     <td className="px-4 py-3 text-slate-700">{application.driveId?.title || '-'}</td>
                     <td className="px-4 py-3 text-slate-700">{formatDate(application.appliedAt)}</td>
-                    <td className="px-4 py-3"><Select aria-label="Application status" value={application.status} disabled={updatingId === application._id} onChange={(event) => changeStatus(application, event.target.value)} className={`h-8 rounded-full px-2.5 py-1 text-xs font-medium ${statusStyles[application.status] || ''}`}>{applicationStatuses.map((status) => <option key={status} value={status}>{status}</option>)}</Select></td>
+                    <td className="px-4 py-3"><Select aria-label="Application status" value={application.status} disabled={updatingId === application._id} onChange={(event) => changeStatus(application, event.target.value)} className={`h-8 rounded-full px-2.5 py-1 text-xs font-medium transition ${statusStyles[application.status] || ''}`}>{applicationStatuses.map((status) => <option key={status} value={status}>{status}</option>)}</Select></td>
                   </tr>
                 ))}
               </tbody>

@@ -70,9 +70,15 @@ export default function AdminDashboard() {
       {stats && (
         <div className="space-y-6">
           <div className="grid gap-4 sm:grid-cols-3">
-            <StatCard icon={FileCheck2} label="Total applications" value={total} tone="brand" />
-            <StatCard icon={ClipboardList} label="Questions" value={questionCount} tone="amber" />
-            <StatCard icon={FlaskConical} label="Tests" value={testCount} tone="green" />
+            <div className="rounded-xl transition duration-200 hover:-translate-y-0.5 hover:shadow-md [&>div]:transition [&>div]:hover:shadow-md">
+              <StatCard icon={FileCheck2} label="Total applications" value={total} tone="brand" />
+            </div>
+            <div className="rounded-xl transition duration-200 hover:-translate-y-0.5 hover:shadow-md [&>div]:transition [&>div]:hover:shadow-md">
+              <StatCard icon={ClipboardList} label="Questions" value={questionCount} tone="amber" />
+            </div>
+            <div className="rounded-xl transition duration-200 hover:-translate-y-0.5 hover:shadow-md [&>div]:transition [&>div]:hover:shadow-md">
+              <StatCard icon={FlaskConical} label="Tests" value={testCount} tone="green" />
+            </div>
           </div>
 
           <Card className="p-5">
@@ -83,25 +89,41 @@ export default function AdminDashboard() {
               </div>
               <BarChart3 className="h-5 w-5 text-slate-400" />
             </div>
-            <div className="mt-5 h-[260px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={statusCounts} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
-                  <CartesianGrid stroke="#e2e8f0" vertical={false} />
-                  <XAxis dataKey="_id" tick={{ fill: '#64748b', fontSize: 12 }} axisLine={false} tickLine={false} />
-                  <YAxis allowDecimals={false} tick={{ fill: '#64748b', fontSize: 12 }} axisLine={false} tickLine={false} />
-                  <Tooltip cursor={{ fill: '#f8fafc' }} />
-                  <Bar dataKey="count" radius={[6, 6, 0, 0]}>
-                    {statusCounts.map((item) => <Cell key={item._id} fill={statusColors[item._id]} />)}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
+            {total === 0 ? (
+              <div className="mt-5 flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-200 p-8 text-center">
+                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                  <BarChart3 className="h-6 w-6" />
+                </div>
+                <p className="mt-3 text-sm font-medium text-slate-900">No application data yet</p>
+                <p className="mt-1 text-xs text-slate-500">Applications by status will appear once students begin applying to drives.</p>
+              </div>
+            ) : (
+              <div className="mt-5 h-[260px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={statusCounts} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
+                    <CartesianGrid stroke="#e2e8f0" vertical={false} />
+                    <XAxis dataKey="_id" tick={{ fill: '#64748b', fontSize: 12 }} axisLine={false} tickLine={false} />
+                    <YAxis allowDecimals={false} tick={{ fill: '#64748b', fontSize: 12 }} axisLine={false} tickLine={false} />
+                    <Tooltip cursor={{ fill: '#f8fafc' }} />
+                    <Bar dataKey="count" radius={[6, 6, 0, 0]}>
+                      {statusCounts.map((item) => <Cell key={item._id} fill={statusColors[item._id]} />)}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            )}
           </Card>
 
           <Card className="overflow-hidden">
             <h2 className="border-b border-slate-200 px-5 py-4 font-semibold text-slate-900">Applications per drive</h2>
             {perDrive.length === 0 ? (
-              <div className="p-5"><EmptyState title="No drive applications" description="Applications will appear here as students apply." /></div>
+              <div className="p-5">
+                <EmptyState
+                  icon={ClipboardList}
+                  title="No drive applications yet"
+                  description="Applications per drive will appear here as students apply."
+                />
+              </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left">
@@ -110,7 +132,7 @@ export default function AdminDashboard() {
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {perDrive.map((item) => (
-                      <tr key={item._id} className="hover:bg-slate-50">
+                      <tr key={item._id} className="transition hover:bg-slate-50">
                         <td className="px-4 py-3 text-sm text-slate-700">{item.title || 'Unknown drive'}</td>
                         <td className="px-4 py-3 text-right text-sm font-semibold text-slate-900">{item.count}</td>
                       </tr>

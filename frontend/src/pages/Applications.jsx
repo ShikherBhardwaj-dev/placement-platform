@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { BriefcaseBusiness, ClipboardList } from 'lucide-react'
 import api from '../api'
-import { Alert, Card, EmptyState, PageHeader, Skeleton, StatusBadge } from '../components/ui'
+import { Alert, Button, Card, EmptyState, PageHeader, Skeleton, StatusBadge } from '../components/ui'
 
 export default function Applications() {
   const [applications, setApplications] = useState([])
@@ -44,8 +45,19 @@ export default function Applications() {
       <PageHeader title="My Applications" description="Track the status of every application." />
         {error && <Alert tone="error" title="Could not load applications">{error}</Alert>}
         {applications.length === 0 ? (
-          <EmptyState title="No applications yet" description="You have not applied to any drives yet."
-            action={<Link to="/student/drives" className="inline-flex h-10 items-center rounded-lg bg-brand-600 px-4 text-sm font-medium text-white hover:bg-brand-700">Browse drives</Link>} />
+          <EmptyState
+            icon={ClipboardList}
+            title="No applications yet"
+            description="You have not applied to any drives yet. Explore open drives to start applying."
+            action={
+              <Link to="/student/drives">
+                <Button>
+                  <BriefcaseBusiness className="h-4 w-4" />
+                  Browse drives
+                </Button>
+              </Link>
+            }
+          />
         ) : (
           <>
           <Card className="hidden overflow-x-auto md:block">
@@ -60,7 +72,7 @@ export default function Applications() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {applications.map((application) => (
-                  <tr key={application._id}>
+                  <tr key={application._id} className="transition hover:bg-slate-50">
                     <td className="px-4 py-3 font-medium text-slate-900">{application.driveId?.title || '-'}</td>
                     <td className="px-4 py-3 text-slate-700">{application.driveId?.location || '-'}</td>
                     <td className="px-4 py-3 text-slate-700">{formatDate(application.appliedAt)}</td>
