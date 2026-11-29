@@ -82,7 +82,11 @@ USER_SERVICE_URL (placement-service only), REDIS_URL (auth, user, placement, pre
   eligibility responses, and company lists are not cached. The drive list contains
   no application-derived data, so applying to a drive does not invalidate this cache.
 - Blacklist JWTs on logout until their expiration (all services check the blacklist)
-- Temporary in-progress test state (prep-service)
+- Track prep-service test sessions with `testsession:<userId>:<testId>` in Redis.
+  The TTL is the test duration in seconds + the submission grace period (10 seconds
+  by default, configurable with `TEST_SUBMIT_GRACE_SECONDS`) + 300 seconds.
+  Timer enforcement fails open when Redis is unavailable; submissions are accepted
+  without enforcement and the start response reports `enforced: false`.
 
 ## Build status
 - [x] auth-service

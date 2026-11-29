@@ -2,6 +2,20 @@ const mongoose = require('mongoose');
 const Test = require('../models/Test');
 const TestAttempt = require('../models/TestAttempt');
 const { evaluate } = require('../utils/evaluate');
+const { startSession, checkSubmission, endSession } = require('../utils/testSession');
+
+exports.startTest = async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id))
+      return res.status(400).json({ success: false, message: 'Invalid test id' });
+    const test = await Test.findById(req.params.id).select('duration');
+    if (!test) return res.status(404).json({ success: false, message: 'Test not found' });
+    const data = await startSession(req.user.id, test);
+    res.json({ success: true, data });
+  } catch (e) {
+    res.status(500).json({ success: false, message: e.message });
+  }
+};
 
 exports.submitTest = async (req, res) => {
   try {
@@ -16,6 +30,9 @@ exports.submitTest = async (req, res) => {
     const test = await Test.findById(id).populate('questions');
     if (!test) return res.status(404).json({ success: false, message: 'Test not found' });
 
+    const timing = await checkSubmission(req.user.id, id);
+    if (!timing.ok) return res.status(403).json({ success: false, message: timing.message });
+
     const { score, total, review } = evaluate(test.questions, answers);
 
     const attempt = await TestAttempt.create({
@@ -29,6 +46,7 @@ exports.submitTest = async (req, res) => {
       total,
     });
 
+    await endSession(req.user.id, id);
     res.status(201).json({ success: true, data: { attemptId: attempt._id, score, total, review } });
   } catch (e) {
     res.status(500).json({ success: false, message: e.message });

@@ -68,10 +68,14 @@ Students never receive `correctAnswer` or `explanation` until after submitting.
 | GET 🔒 | /api/tests/:id | test with questions (answers hidden for students) |
 | POST 🔒 [admin] | /api/tests | create |
 | DELETE 🔒 [admin] | /api/tests/:id | delete |
-| POST 🔒 [student] | /api/tests/:id/submit | body: { answers: [{ questionId, selected }] } → evaluates, saves attempt, returns { score, total, review[] } |
+| POST 🔒 [student] | /api/tests/:id/start | starts or resumes the server-side timer; returns data: { secondsLeft, resumed, enforced } |
+| POST 🔒 [student] | /api/tests/:id/submit | body: { answers: [{ questionId, selected }] } → evaluates, saves attempt, returns { score, total, review[] }; 403 { success: false, message } for "Time limit exceeded" or "No active test session" |
 | GET 🔒 [student] | /api/tests/:id/attempts | own attempts for this test |
 | GET 🔒 [student] | /api/progress/me | topic-wise accuracy, tests taken, average score |
 | GET 🔒 [admin] | /api/progress/stats | overall test statistics |
+
+Test submissions allow a 10-second grace period after the duration expires,
+configurable with `TEST_SUBMIT_GRACE_SECONDS`.
 
 ## Later additions (not yet in contract)
 - notification-service: email on new drive, deadline reminder
