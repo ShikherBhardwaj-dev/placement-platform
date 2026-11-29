@@ -12,7 +12,7 @@ Nginx API gateway, Redis for cache/rate-limit/token blacklist, all run via Docke
 | user-service | 4002 | user_db | Student profiles (branch, CGPA, skills, resume) |
 | placement-service | 4003 | placement_db | Companies, drives, eligibility, applications |
 | prep-service | 4004 | prep_db | Question bank, tests, attempts, progress |
-| frontend (Vite) | 5173 | – | React UI, talks only to the gateway |
+frontend (Nginx, built React) | 3000 | – | React UI, talks only to the gateway (Vite dev server on 5173 for development)
 | mongo | 27017 | – | One MongoDB container, separate DB per service |
 | redis | 6379 | – | Cache, rate limiting, token blacklist |
 

@@ -172,7 +172,7 @@ placement-platform/
 │   ├── placement-service/
 │   └── prep-service/        # each: server.js, Dockerfile, src/{config,controllers,middleware,models,routes,utils}
 ├── scripts/seed.mjs         # demo data through the API
-└── docs/                    # ARCHITECTURE.md, API.md, VIVA.md
+└── docs/                    # ARCHITECTURE.md, API.md
 ```
 
 ---
