@@ -24,8 +24,7 @@ export default function TakeTest() {
   const submittedRef = useRef(false);
   const autoTriedRef = useRef(false);
 
-  // Load the test and restore (or start) the session
-    // Load the test, start (or resume) the server-side timer, restore saved answers
+  // Load the test, start (or resume) the server-side timer, restore saved answers
   useEffect(() => {
     let cancelled = false;
     Promise.all([api.get(`/tests/${id}`), api.post(`/tests/${id}/start`)])
