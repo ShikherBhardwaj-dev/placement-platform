@@ -230,7 +230,7 @@ export default function StudentTests() {
             })}
           </div>
 
-          {data.total > 0 && totalPages > 1 && (
+          {total > 0 && totalPages > 1 && (
             <div className="flex items-center justify-between rounded-2xl border border-slate-200/80 bg-white px-5 py-3.5 shadow-xs">
               <Button
                 variant="secondary"
