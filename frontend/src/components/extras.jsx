@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom'
 import { BriefcaseBusiness, CheckCircle2, ChevronRight, GraduationCap, XCircle } from 'lucide-react'
+import { useEffect, useState } from "react";
+import { Moon, Sun } from "lucide-react";
 
 export function PageContainer({ children, className = '' }) {
   return (
@@ -57,11 +59,10 @@ export function HeroBanner({
               <Link
                 key={label}
                 to={to}
-                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition duration-150 ${
-                  primary
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition duration-150 ${primary
                     ? 'bg-white text-indigo-700 shadow-sm hover:bg-slate-50 hover:shadow active:scale-[0.98]'
                     : 'border border-white/25 bg-white/10 text-white backdrop-blur-md hover:bg-white/20 active:scale-[0.98]'
-                }`}
+                  }`}
               >
                 {Icon && <Icon className="h-4 w-4" />}
                 {label}
@@ -134,13 +135,13 @@ export function SkillTags({ skills = [], max = 4 }) {
       {visible.map((skill) => (
         <span
           key={skill}
-          className="inline-flex items-center rounded-lg bg-slate-100/90 px-2 py-0.5 text-xs font-medium text-slate-700 border border-slate-200/60"
+          className="inline-flex items-center rounded-lg bg-slate-100/90 dark:bg-slate-700/60 px-2 py-0.5 text-xs font-medium text-slate-700 dark:text-slate-300 border border-slate-200/60 dark:border-slate-600/40"
         >
           {skill}
         </span>
       ))}
       {remaining > 0 && (
-        <span className="inline-flex items-center rounded-lg bg-slate-50 px-1.5 py-0.5 text-xs font-medium text-slate-500 border border-slate-200/50">
+        <span className="inline-flex items-center rounded-lg bg-slate-50 dark:bg-slate-800/60 px-1.5 py-0.5 text-xs font-medium text-slate-500 dark:text-slate-400 border border-slate-200/50 dark:border-slate-600/30">
           +{remaining}
         </span>
       )}
@@ -151,7 +152,7 @@ export function SkillTags({ skills = [], max = 4 }) {
 export function MatchChip({ status, eligible, title }) {
   if (status === 'Applied') {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700 border border-blue-200">
+      <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 dark:bg-blue-950/40 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/50">
         <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
         Applied
       </span>
@@ -159,7 +160,7 @@ export function MatchChip({ status, eligible, title }) {
   }
   if (eligible === true) {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 border border-emerald-200">
+      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50">
         <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
         Eligible
       </span>
@@ -169,7 +170,7 @@ export function MatchChip({ status, eligible, title }) {
     return (
       <span
         title={title}
-        className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700 border border-rose-200"
+        className="inline-flex items-center gap-1 rounded-full bg-rose-50 dark:bg-rose-950/40 px-2.5 py-0.5 text-xs font-semibold text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/50"
       >
         <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
         Not eligible
@@ -188,11 +189,33 @@ export function EligibilityCheckItem({ valid, label, value }) {
         ) : valid === false ? (
           <XCircle className="h-4 w-4 text-rose-500 shrink-0" />
         ) : (
-          <span className="h-2 w-2 rounded-full bg-slate-300 ml-1 shrink-0" />
+          <span className="h-2 w-2 rounded-full bg-slate-300 dark:bg-slate-600 ml-1 shrink-0" />
         )}
         <span className="text-slate-600">{label}</span>
       </div>
       <span className="font-medium text-slate-900">{value}</span>
     </li>
   )
+}
+
+export function ThemeToggle({ className = "" }) {
+  const [dark, setDark] = useState(() =>
+    document.documentElement.classList.contains("dark")
+  );
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", dark);
+    try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch { /* ignore */ }
+  }, [dark]);
+
+  return (
+    <button
+      type="button"
+      onClick={() => setDark((d) => !d)}
+      aria-label="Toggle dark mode"
+      title={dark ? "Switch to light mode" : "Switch to dark mode"}
+      className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white ${className}`}
+    >
+      {dark ? <Sun size={18} /> : <Moon size={18} />}
+    </button>
+  );
 }

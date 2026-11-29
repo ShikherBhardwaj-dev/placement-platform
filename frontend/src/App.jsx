@@ -17,6 +17,7 @@ import {
 import Navbar from './components/Navbar'
 import ProtectedRoute from './components/ProtectedRoute'
 import { useAuth } from './context/AuthContext'
+import { ThemeToggle } from './components/extras'
 import Login from './pages/Login'
 import Register from './pages/Register'
 import StudentDashboard from './pages/StudentDashboard'
@@ -96,7 +97,7 @@ function AdminLayout() {
   const userInitial = user?.name?.trim()?.charAt(0)?.toUpperCase() || 'A'
 
   const sidebarContent = (
-    <aside className="flex h-full w-64 flex-col bg-slate-950 text-slate-200 border-r border-slate-800/80 selection:bg-brand-500/20">
+    <aside data-fixed-dark className="flex h-full w-64 flex-col bg-slate-950 text-slate-200 border-r border-slate-800/80 selection:bg-brand-500/20">
       {/* Brand Header */}
       <div className="flex h-16 items-center gap-3 border-b border-slate-800/80 px-5 bg-slate-950/70">
         <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-brand-600 to-violet-600 text-white shadow-md shadow-brand-600/30">
@@ -149,6 +150,11 @@ function AdminLayout() {
 
       {/* Footer Profile & Logout */}
       <div className="border-t border-slate-800/80 p-3 bg-slate-950/80">
+        {/* Theme Toggle */}
+        <div className="mb-2 flex items-center justify-between px-1">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Appearance</span>
+          <ThemeToggle className="border-slate-700 bg-slate-900 text-slate-400 hover:bg-slate-800 hover:text-slate-200" />
+        </div>
         <div className="mb-2 flex items-center gap-3 rounded-xl bg-slate-900/80 border border-slate-800/80 p-2.5">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-tr from-brand-600 to-violet-600 text-xs font-bold text-white shadow-xs">
             {userInitial}
@@ -205,12 +211,12 @@ function AdminLayout() {
       {/* Main Content Area */}
       <div className="min-w-0 flex-1 lg:ml-64 flex flex-col">
         {/* Mobile Header */}
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200/80 bg-white/90 backdrop-blur-md px-4 sm:px-6 lg:hidden">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200/80 dark:border-slate-700/60 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md px-4 sm:px-6 lg:hidden">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setOpen(true)}
-              className="rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-slate-100 transition"
+              className="rounded-xl border border-slate-200 dark:border-slate-700 p-2 text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
               aria-label="Open navigation"
             >
               <Menu className="h-5 w-5" />
@@ -222,6 +228,7 @@ function AdminLayout() {
               <span className="font-bold text-slate-900 text-sm">Admin Console</span>
             </div>
           </div>
+          <ThemeToggle />
         </header>
 
         <main className="flex-1 mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">

@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { Alert, Button, Card, Field, Input } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
+import { ThemeToggle } from '../components/extras'
 
 export default function Login() {
   const { login } = useAuth()
@@ -36,7 +37,11 @@ export default function Login() {
   }
 
   return (
-    <main className="grid min-h-screen bg-slate-50/70 lg:grid-cols-12 page-enter">
+    <main className="relative grid min-h-screen bg-slate-50/70 dark:bg-slate-950 lg:grid-cols-12 page-enter">
+      {/* Theme Toggle — top-right corner */}
+      <div className="absolute right-4 top-4 z-50">
+        <ThemeToggle />
+      </div>
       {/* Left Brand Panel */}
       <section className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-indigo-800 via-indigo-700 to-violet-900 p-10 text-white lg:col-span-5 lg:flex xl:col-span-6 xl:p-14">
         {/* Decorative background shapes */}
@@ -121,7 +126,7 @@ export default function Login() {
       </section>
 
       {/* Right Form Panel */}
-      <section className="flex items-center justify-center px-4 py-12 sm:px-6 lg:col-span-7 xl:col-span-6">
+      <section className="flex items-center justify-center px-4 py-12 sm:px-6 lg:col-span-7 xl:col-span-6 dark:bg-slate-950">
         <div className="w-full max-w-md">
           {/* Mobile brand header */}
           <div className="mb-8 flex items-center gap-3 lg:hidden">

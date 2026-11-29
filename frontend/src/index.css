@@ -44,6 +44,7 @@
     opacity: 0;
     transform: translateY(8px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -51,9 +52,12 @@
 }
 
 @keyframes pulseSubtle {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 1;
   }
+
   50% {
     opacity: 0.85;
   }
@@ -85,7 +89,9 @@ div[role="dialog"] {
 }
 
 /* Form input focus refinement */
-input, select, textarea {
+input,
+select,
+textarea {
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
@@ -101,4 +107,493 @@ input, select, textarea {
   background-color: rgba(255, 255, 255, 0.6);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
+}
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+.dark {
+  color-scheme: dark;
+  --surface: #111a2e;
+  --line: #25324d;
+  --color-slate-50: #162036;
+  --color-slate-100: #1a2540;
+  --color-slate-200: #25324d;
+  --color-slate-300: #334263;
+  --color-slate-400: #8493b0;
+  --color-slate-500: #9aa8c4;
+  --color-slate-600: #b4c0d6;
+  --color-slate-700: #cdd6e6;
+  --color-slate-800: #e2e8f3;
+  --color-slate-900: #f1f5fb;
+}
+
+/* Elements that are dark in BOTH themes (admin sidebar) keep the original scale */
+.dark [data-fixed-dark] {
+  --color-slate-50: #f8fafc;
+  --color-slate-100: #f1f5f9;
+  --color-slate-200: #e2e8f0;
+  --color-slate-300: #cbd5e1;
+  --color-slate-400: #94a3b8;
+  --color-slate-500: #64748b;
+  --color-slate-600: #475569;
+  --color-slate-700: #334155;
+  --color-slate-800: #1e293b;
+  --color-slate-900: #0f172a;
+}
+
+/* Surfaces (text-white is deliberately NOT remapped, so buttons/hero keep white text) */
+.dark .bg-white {
+  background-color: var(--surface);
+}
+
+.dark [class*="bg-white/"] {
+  background-color: rgb(17 26 46 / 0.8);
+}
+
+/* Tinted chips/icon backgrounds */
+.dark .bg-indigo-50,
+.dark .bg-violet-50 {
+  background-color: rgb(99 102 241 / 0.16);
+}
+
+.dark .bg-emerald-50 {
+  background-color: rgb(16 185 129 / 0.16);
+}
+
+.dark .bg-amber-50 {
+  background-color: rgb(245 158 11 / 0.16);
+}
+
+.dark .bg-blue-50 {
+  background-color: rgb(59 130 246 / 0.16);
+}
+
+.dark .bg-rose-50,
+.dark .bg-red-50 {
+  background-color: rgb(244 63 94 / 0.16);
+}
+
+/* Coloured text on those chips */
+.dark .text-indigo-600,
+.dark .text-indigo-700,
+.dark .text-violet-700 {
+  color: #a5b4fc;
+}
+
+.dark .text-emerald-600,
+.dark .text-emerald-700 {
+  color: #6ee7b7;
+}
+
+.dark .text-amber-600,
+.dark .text-amber-700 {
+  color: #fcd34d;
+}
+
+.dark .text-blue-600,
+.dark .text-blue-700 {
+  color: #93c5fd;
+}
+
+.dark .text-rose-600,
+.dark .text-rose-700,
+.dark .text-red-600,
+.dark .text-red-700 {
+  color: #fda4af;
+}
+
+/* Recharts */
+.dark .recharts-cartesian-axis-tick-value,
+.dark .recharts-legend-item-text {
+  fill: #9aa8c4 !important;
+  color: #9aa8c4 !important;
+}
+
+.dark .recharts-cartesian-grid line {
+  stroke: var(--line);
+}
+
+.dark .recharts-default-tooltip {
+  background-color: var(--surface) !important;
+  border-color: var(--line) !important;
+}
+
+
+/* ─── DARK MODE EXTENSIONS ────────────────────────────────────────────── */
+
+/* Dark page background: deep navy with faint indigo radial glow */
+.dark body {
+  background-color: #0a1020;
+  background-image:
+    radial-gradient(ellipse 80% 60% at 50% -10%, rgba(99, 102, 241, 0.18), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 95% 5%, rgba(124, 58, 237, 0.10), transparent 60%),
+    radial-gradient(ellipse 40% 30% at 5% 20%, rgba(30, 41, 59, 0.60), transparent 50%);
+}
+
+/* ThemeToggle button self-styling in dark */
+.dark button[aria-label="Toggle dark mode"] {
+  border-color: #334263;
+  background-color: #111a2e;
+  color: #9aa8c4;
+}
+
+.dark button[aria-label="Toggle dark mode"]:hover {
+  background-color: #1a2540;
+  color: #e2e8f3;
+}
+
+/* ui.jsx Card global override — dark surface */
+.dark div.rounded-xl.border.border-slate-200.bg-white.shadow-sm {
+  background-color: var(--surface);
+  border-color: var(--line);
+}
+
+/* Modal overlay in dark */
+.dark div[role="dialog"] {
+  background-color: var(--surface);
+  border-color: var(--line);
+}
+
+/* Common neutral surfaces */
+.dark .bg-slate-50 {
+  background-color: #0f1a30;
+}
+
+.dark .bg-slate-100 {
+  background-color: #1a2540;
+}
+
+.dark .bg-slate-200 {
+  background-color: #25324d;
+}
+
+.dark .bg-slate-900 {
+  background-color: #0d1526;
+}
+
+/* Border utilities */
+.dark .border-slate-100 {
+  border-color: #1a2540;
+}
+
+.dark .border-slate-200 {
+  border-color: #25324d;
+}
+
+.dark .border-slate-300 {
+  border-color: #334263;
+}
+
+/* Nav-pill container in student navbar */
+.dark .bg-slate-100\/70 {
+  background-color: rgba(26, 37, 64, 0.70);
+}
+
+/* Active nav pill in student navbar */
+.dark .bg-white.text-brand-700 {
+  background-color: #1a2540;
+  color: #a5b4fc;
+}
+
+/* Profile trigger button in navbar */
+.dark .bg-white\/60 {
+  background-color: rgba(17, 26, 46, 0.60);
+}
+
+/* Select / input controls in dark */
+.dark select,
+.dark input:not([type="checkbox"]):not([type="radio"]),
+.dark textarea {
+  background-color: #111a2e;
+  color: #e2e8f3;
+  border-color: #25324d;
+}
+
+.dark select:focus,
+.dark input:focus,
+.dark textarea:focus {
+  border-color: #818cf8;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.20);
+}
+
+.dark select option {
+  background-color: #111a2e;
+  color: #e2e8f3;
+}
+
+/* brand chip backgrounds */
+.dark .bg-brand-50 {
+  background-color: rgba(99, 102, 241, 0.16);
+}
+
+.dark .text-brand-700 {
+  color: #a5b4fc;
+}
+
+.dark .text-brand-600 {
+  color: #818cf8;
+}
+
+.dark .text-brand-400 {
+  color: #818cf8;
+}
+
+/* Table sticky header + row hover */
+.dark thead tr th {
+  background-color: #0f1a30;
+  color: #9aa8c4;
+  border-bottom-color: #25324d;
+}
+
+.dark tbody tr:hover td {
+  background-color: rgba(26, 37, 64, 0.60);
+}
+
+.dark tbody tr td {
+  border-bottom-color: #1a2540;
+}
+
+/* Recharts SVG labels */
+.dark .recharts-text,
+.dark .recharts-label {
+  fill: #9aa8c4 !important;
+}
+
+/* glass-header helper — dark variant */
+.dark .glass-header {
+  background-color: rgba(10, 16, 32, 0.85);
+  border-bottom-color: rgba(37, 50, 77, 0.80);
+}
+
+/* Score ring SVG circle track */
+.dark circle.score-track {
+  stroke: #25324d;
+}
+
+/* Border borders on coloured chip outlines */
+.dark .border-indigo-200,
+.dark .border-violet-200 {
+  border-color: rgba(99, 102, 241, 0.30);
+}
+
+.dark .border-emerald-200 {
+  border-color: rgba(16, 185, 129, 0.30);
+}
+
+.dark .border-amber-200 {
+  border-color: rgba(245, 158, 11, 0.30);
+}
+
+.dark .border-blue-200 {
+  border-color: rgba(59, 130, 246, 0.30);
+}
+
+.dark .border-rose-200,
+.dark .border-red-200 {
+  border-color: rgba(244, 63, 94, 0.30);
+}
+
+.dark .border-brand-200 {
+  border-color: rgba(99, 102, 241, 0.30);
+}
+
+/* Hover lift cards in dark */
+.dark .hover\:shadow-md:hover,
+.dark .hover\:shadow-lg:hover {
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+}
+
+/* Auth pages — form card shadow adjust */
+.dark .shadow-xl.shadow-slate-200\/60 {
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.60);
+}
+
+
+/* ─── DARK MODE EXTENSIONS ────────────────────────────────────────────── */
+
+/* Dark page background: deep navy with faint indigo radial glow */
+.dark body {
+  background-color: #0a1020;
+  background-image:
+    radial-gradient(ellipse 80% 60% at 50% -10%, rgba(99, 102, 241, 0.18), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 95% 5%, rgba(124, 58, 237, 0.10), transparent 60%),
+    radial-gradient(ellipse 40% 30% at 5% 20%, rgba(30, 41, 59, 0.60), transparent 50%);
+}
+
+/* ThemeToggle button self-styling in dark */
+.dark button[aria-label="Toggle dark mode"] {
+  border-color: #334263;
+  background-color: #111a2e;
+  color: #9aa8c4;
+}
+
+.dark button[aria-label="Toggle dark mode"]:hover {
+  background-color: #1a2540;
+  color: #e2e8f3;
+}
+
+/* ui.jsx Card global override — dark surface */
+.dark div.rounded-xl.border.border-slate-200.bg-white.shadow-sm {
+  background-color: var(--surface);
+  border-color: var(--line);
+}
+
+/* Modal overlay in dark */
+.dark div[role="dialog"] {
+  background-color: var(--surface);
+  border-color: var(--line);
+}
+
+/* Common neutral surfaces */
+.dark .bg-slate-50 {
+  background-color: #0f1a30;
+}
+
+.dark .bg-slate-100 {
+  background-color: #1a2540;
+}
+
+.dark .bg-slate-200 {
+  background-color: #25324d;
+}
+
+.dark .bg-slate-900 {
+  background-color: #0d1526;
+}
+
+/* Border utilities */
+.dark .border-slate-100 {
+  border-color: #1a2540;
+}
+
+.dark .border-slate-200 {
+  border-color: #25324d;
+}
+
+.dark .border-slate-300 {
+  border-color: #334263;
+}
+
+/* Nav-pill container in student navbar */
+.dark .bg-slate-100\/70 {
+  background-color: rgba(26, 37, 64, 0.70);
+}
+
+/* Active nav pill in student navbar */
+.dark .bg-white.text-brand-700 {
+  background-color: #1a2540;
+  color: #a5b4fc;
+}
+
+/* Profile trigger button in navbar */
+.dark .bg-white\/60 {
+  background-color: rgba(17, 26, 46, 0.60);
+}
+
+/* Select / input controls in dark */
+.dark select,
+.dark input:not([type="checkbox"]):not([type="radio"]),
+.dark textarea {
+  background-color: #111a2e;
+  color: #e2e8f3;
+  border-color: #25324d;
+}
+
+.dark select:focus,
+.dark input:focus,
+.dark textarea:focus {
+  border-color: #818cf8;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.20);
+}
+
+.dark select option {
+  background-color: #111a2e;
+  color: #e2e8f3;
+}
+
+/* brand chip backgrounds */
+.dark .bg-brand-50 {
+  background-color: rgba(99, 102, 241, 0.16);
+}
+
+.dark .text-brand-700 {
+  color: #a5b4fc;
+}
+
+.dark .text-brand-600 {
+  color: #818cf8;
+}
+
+.dark .text-brand-400 {
+  color: #818cf8;
+}
+
+/* Table sticky header + row hover */
+.dark thead tr th {
+  background-color: #0f1a30;
+  color: #9aa8c4;
+  border-bottom-color: #25324d;
+}
+
+.dark tbody tr:hover td {
+  background-color: rgba(26, 37, 64, 0.60);
+}
+
+.dark tbody tr td {
+  border-bottom-color: #1a2540;
+}
+
+/* Recharts SVG labels */
+.dark .recharts-text,
+.dark .recharts-label {
+  fill: #9aa8c4 !important;
+}
+
+/* glass-header helper — dark variant */
+.dark .glass-header {
+  background-color: rgba(10, 16, 32, 0.85);
+  border-bottom-color: rgba(37, 50, 77, 0.80);
+}
+
+/* Score ring SVG circle track */
+.dark circle.score-track {
+  stroke: #25324d;
+}
+
+/* Border borders on coloured chip outlines */
+.dark .border-indigo-200,
+.dark .border-violet-200 {
+  border-color: rgba(99, 102, 241, 0.30);
+}
+
+.dark .border-emerald-200 {
+  border-color: rgba(16, 185, 129, 0.30);
+}
+
+.dark .border-amber-200 {
+  border-color: rgba(245, 158, 11, 0.30);
+}
+
+.dark .border-blue-200 {
+  border-color: rgba(59, 130, 246, 0.30);
+}
+
+.dark .border-rose-200,
+.dark .border-red-200 {
+  border-color: rgba(244, 63, 94, 0.30);
+}
+
+.dark .border-brand-200 {
+  border-color: rgba(99, 102, 241, 0.30);
+}
+
+/* Hover lift cards in dark */
+.dark .hover\:shadow-md:hover,
+.dark .hover\:shadow-lg:hover {
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+}
+
+/* Auth pages — form card shadow adjust */
+.dark .shadow-xl.shadow-slate-200\/60 {
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.60);
 }

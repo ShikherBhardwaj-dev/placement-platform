@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import { ThemeToggle } from './extras'
 
 export default function Navbar() {
   const { user, logout } = useAuth()
@@ -55,7 +56,7 @@ export default function Navbar() {
   const initial = user?.name?.trim()?.charAt(0)?.toUpperCase() || 'S'
 
   return (
-    <nav className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/80 backdrop-blur-md transition-all">
+    <nav className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/80 dark:border-slate-700/60 dark:bg-slate-900/80 backdrop-blur-md transition-all">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Brand / Logo */}
         <Link to="/student" className="group flex items-center gap-3 font-semibold text-slate-900 transition">
@@ -92,8 +93,9 @@ export default function Navbar() {
           ))}
         </div>
 
-        {/* Desktop User Dropdown */}
-        <div className="relative hidden md:block" ref={dropdownRef}>
+        {/* Desktop right: ThemeToggle + User Dropdown */}
+        <div className="relative hidden md:flex items-center gap-2" ref={dropdownRef}>
+          <ThemeToggle />
           {user && (
             <button
               type="button"
@@ -121,8 +123,8 @@ export default function Navbar() {
           )}
 
           {profileOpen && (
-            <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-slate-200/90 bg-white p-2 shadow-xl shadow-slate-900/5 animate-in fade-in zoom-in-95 duration-150 z-50">
-              <div className="border-b border-slate-100 px-3 py-2.5 mb-1">
+            <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 p-2 shadow-xl shadow-slate-900/5 animate-in fade-in zoom-in-95 duration-150 z-50">
+              <div className="border-b border-slate-100 dark:border-slate-700/60 px-3 py-2.5 mb-1">
                 <p className="text-xs font-semibold text-slate-900 truncate">{user?.name}</p>
                 <p className="text-[11px] text-slate-600 truncate">{user?.email}</p>
                 <div className="mt-1.5 inline-flex items-center gap-1 rounded-md bg-brand-50 px-2 py-0.5 text-[10px] font-semibold text-brand-700">
@@ -138,7 +140,7 @@ export default function Navbar() {
                 <User className="h-4 w-4 text-slate-400" />
                 <span>My Profile</span>
               </Link>
-              <div className="my-1 border-t border-slate-100" />
+              <div className="my-1 border-t border-slate-100 dark:border-slate-700/60" />
               <button
                 type="button"
                 onClick={handleLogout}
@@ -165,15 +167,18 @@ export default function Navbar() {
 
       {/* Mobile Drawer */}
       {menuOpen && (
-        <div className="border-t border-slate-200/80 bg-white/95 backdrop-blur-md px-4 py-4 md:hidden shadow-lg animate-in slide-in-from-top-2 duration-150">
-          <div className="flex items-center gap-3 border-b border-slate-100 pb-3 mb-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-indigo-600 text-sm font-bold text-white shadow-xs">
-              {initial}
+        <div className="border-t border-slate-200/80 dark:border-slate-700/60 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md px-4 py-4 md:hidden shadow-lg animate-in slide-in-from-top-2 duration-150">
+          <div className="flex items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-700/60 pb-3 mb-3">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-indigo-600 text-sm font-bold text-white shadow-xs">
+                {initial}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold text-slate-900">{user?.name}</p>
+                <p className="truncate text-xs text-slate-500">{user?.email}</p>
+              </div>
             </div>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-slate-900">{user?.name}</p>
-              <p className="truncate text-xs text-slate-500">{user?.email}</p>
-            </div>
+            <ThemeToggle />
           </div>
           <div className="space-y-1">
             {links.map(([label, to, Icon]) => (
