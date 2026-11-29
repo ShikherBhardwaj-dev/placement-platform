@@ -25,25 +25,27 @@ export default function TakeTest() {
   const autoTriedRef = useRef(false);
 
   // Load the test and restore (or start) the session
+    // Load the test, start (or resume) the server-side timer, restore saved answers
   useEffect(() => {
     let cancelled = false;
-    api
-      .get(`/tests/${id}`)
-      .then(({ data }) => {
+    Promise.all([api.get(`/tests/${id}`), api.post(`/tests/${id}/start`)])
+      .then(([testRes, startRes]) => {
         if (cancelled) return;
-        const t = data.data;
-        let session = null;
+        const t = testRes.data.data;
+        const s = startRes.data.data; // { secondsLeft, resumed, enforced }
+        let saved = null;
         try {
-          session = JSON.parse(localStorage.getItem(storeKey));
+          saved = JSON.parse(localStorage.getItem(storeKey));
         } catch {
-          session = null;
+          saved = null;
         }
-        if (!session || !session.endsAt) {
-          session = { endsAt: Date.now() + t.duration * 60 * 1000, answers: {} };
-          localStorage.setItem(storeKey, JSON.stringify(session));
-        }
-        endsAtRef.current = session.endsAt;
-        answersRef.current = session.answers || {};
+        // Redis down (enforced:false): keep the old browser-only deadline
+        const fallback = s.enforced === false && saved && saved.endsAt;
+        const endsAt = fallback ? saved.endsAt : Date.now() + s.secondsLeft * 1000;
+        const keep = (s.resumed || fallback) && saved;
+        endsAtRef.current = endsAt;
+        answersRef.current = keep ? saved.answers || {} : {};
+        localStorage.setItem(storeKey, JSON.stringify({ endsAt, answers: answersRef.current }));
         setAnswers(answersRef.current);
         setTest(t);
       })
@@ -68,6 +70,7 @@ export default function TakeTest() {
       localStorage.removeItem(storeKey);
       navigate(`/student/tests/${id}/result`, { replace: true, state: { result: data.data } });
     } catch (e) {
+      if (e.response?.status === 403) localStorage.removeItem(storeKey);
       submittedRef.current = false;
       setSubmitting(false);
       setError(e.response?.data?.message || 'Submission failed. Your answers are saved; try again.');
