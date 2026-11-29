@@ -7,7 +7,7 @@ Request/response bodies are JSON and use the standard `{ success, data | message
 | Method | Path | Body | Returns |
 |---|---|---|---|
 | POST | /api/auth/register | name, email, password (6+) | data: { token, user } (role is always student) |
-| POST | /api/auth/login | email, password | data: { token, user } |
+| POST | /api/auth/login | email, password | data: { token, user }; 429 after 5 failed attempts per IP and email in 15 minutes, with `Retry-After` and `{ success: false, message: "Too many login attempts. Try again in N minutes." }` |
 | GET 🔒 | /api/auth/me | – | data: { id, name, email, role } |
 | POST 🔒 | /api/auth/logout | – | blacklists token (Redis, later) |
 

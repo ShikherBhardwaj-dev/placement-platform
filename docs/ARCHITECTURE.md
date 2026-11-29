@@ -14,7 +14,7 @@ Nginx API gateway, Redis for cache/rate-limit/token blacklist, all run via Docke
 | prep-service | 4004 | prep_db | Question bank, tests, attempts, progress |
 | frontend (Vite) | 5173 | – | React UI, talks only to the gateway |
 | mongo | 27017 | – | One MongoDB container, separate DB per service |
-| redis | 6379 | – | Cache, rate limiting, token blacklist (added later) |
+| redis | 6379 | – | Cache, rate limiting, token blacklist |
 
 ## Rules
 1. Each service owns its database. A service NEVER reads another service's collections.
@@ -69,11 +69,11 @@ Each service exposes `GET /health`.
 
 ## Env vars (each service's .env)
 PORT, MONGO_URI (own database), JWT_SECRET (same everywhere), INTERNAL_API_KEY (same everywhere),
-USER_SERVICE_URL (placement-service only).
+USER_SERVICE_URL (placement-service only), REDIS_URL (auth, placement, prep services).
 
-## Redis usage (later)
+## Redis usage
+- Rate-limit login attempts per IP and email (auth-service; 5 failed attempts per 15 minutes)
 - Cache drive and company listings (placement-service)
-- Rate-limit login attempts and API calls per IP/user (auth-service, gateway)
 - Blacklist JWTs on logout (auth-service)
 - Temporary in-progress test state (prep-service)
 
@@ -84,5 +84,5 @@ USER_SERVICE_URL (placement-service only).
 - [x] placement-service
 - [x] prep-service
 - [x] frontend
-- [ ] Redis
+- [x] Redis
 - [x] Dockerize all services

@@ -9,13 +9,24 @@ services:
       timeout: 5s
       retries: 5
 
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   auth-service:
     build: ./services/auth-service
     env_file: ./services/auth-service/.env
     environment:
       MONGO_URI: mongodb://mongo:27017/auth_db
+      REDIS_URL: redis://redis:6379
     depends_on:
       mongo: { condition: service_healthy }
+      redis: { condition: service_healthy }
     restart: unless-stopped
 
   user-service:
@@ -33,9 +44,11 @@ services:
     environment:
       MONGO_URI: mongodb://mongo:27017/placement_db
       USER_SERVICE_URL: http://user-service:4002
+      REDIS_URL: redis://redis:6379
     depends_on:
       mongo: { condition: service_healthy }
       user-service: { condition: service_started }
+      redis: { condition: service_healthy }
     restart: unless-stopped
 
   prep-service:
@@ -43,8 +56,10 @@ services:
     env_file: ./services/prep-service/.env
     environment:
       MONGO_URI: mongodb://mongo:27017/prep_db
+      REDIS_URL: redis://redis:6379
     depends_on:
       mongo: { condition: service_healthy }
+      redis: { condition: service_healthy }
     restart: unless-stopped
 
   gateway:
