@@ -44,6 +44,12 @@ frontend (Nginx, built React) | 3000 | – | React UI, talks only to the gateway
 | /api/companies, /api/drives, /api/applications | placement-service:4003 |
 | /api/questions, /api/tests, /api/progress | prep-service:4004 |
 
+The gateway also load-balances. Auth, placement and prep services run as two replicas each
+(`deploy.replicas: 2` in docker-compose.yml). Nginx spreads requests across the replicas
+(round robin) and skips a replica that stops responding. Replicas share state through Redis
+(cache, rate-limit counters, token blacklist, test sessions) and MongoDB, so any replica can
+serve any request. The `X-Upstream` response header shows which replica answered.
+
 Block `/api/users/internal` at the gateway.
 
 ## Standard response format

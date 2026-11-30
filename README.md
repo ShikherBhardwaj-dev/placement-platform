@@ -179,7 +179,7 @@ placement-platform/
 
 ## Known limitations and future work
 
-- **Gateway DNS:** Nginx resolves upstream hostnames at startup, so rebuilding a service requires `docker compose restart gateway`. A fix is Docker's resolver (`resolver 127.0.0.11`) with variable-based `proxy_pass`
+- **Gateway DNS:** Nginx looks up replica addresses only at startup or reload, so after rebuilding a service or changing the number of replicas run `docker compose exec gateway nginx -s reload`. A fix is Docker's resolver (`resolver 127.0.0.11`) with variable-based `proxy_pass`
 - **Redis persistence is off** (`--save "" --appendonly no`). Restarting Redis clears rate-limit counters, the cache, the token blacklist (revoked tokens become valid again until they expire), and in-flight test sessions. Enabling AOF persistence would fix this
 - **JWT in localStorage** is simple but exposed to XSS. Production hardening would use httpOnly cookies and refresh tokens
 - **No HTTPS** in the local setup. A real deployment would terminate TLS at the gateway
