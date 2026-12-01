@@ -1,8 +1,19 @@
 {
+  "headers": [
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        {
+          "key": "ngrok-skip-browser-warning",
+          "value": "true"
+        }
+      ]
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "genetics-calcium-arguably.ngrok-free.dev/api/:path*"
+      "destination": "https://genetics-calcium-arguably.ngrok-free.dev/api/:path*"
     },
     {
       "source": "/(.*)",
